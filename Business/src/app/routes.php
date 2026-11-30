@@ -1,7 +1,7 @@
 <?php
 
 namespace App\controllers;
-
+use App\Middleware\RolMiddleware;
 use App\Services\DataService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -25,4 +25,13 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->post('/refresh', Auth::class . ':refresh');
         $endpoint->post('/logout', Auth::class . ':logout');
     });
+
+    
+    $api->group('/usuarios', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('', Usuario::class . ':listar');
+        $endpoint->get('/{id:[0-9]+}', Usuario::class . ':obtener');
+        $endpoint->post('', Usuario::class . ':crear');
+        $endpoint->put('/{id:[0-9]+}', Usuario::class . ':actualizar');
+        $endpoint->patch('/{id:[0-9]+}/estado', Usuario::class . ':cambiarEstado');
+    })->add(new RolMiddleware(['Administrador']));
 });
