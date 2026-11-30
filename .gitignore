@@ -1,3 +1,7 @@
 .env
 .vscode/
-vendor/
+**/vendor/
+**/RestRequest/
+node_modules/
+mysql/
+db_password.txt
