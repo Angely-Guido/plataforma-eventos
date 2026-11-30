@@ -29,3 +29,4 @@ class Evento extends Model {
     {
         return $this->belongsTo(Lugar::class, 'id_lugar');
     }
+}
