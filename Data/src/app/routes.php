@@ -17,4 +17,11 @@ $app->group('/api', function (RouteCollectorProxy $api) {
 
         return $response->withHeader('Content-Type', 'application/json; charset=utf-8');
     });
+
+    $api->group('/auth', function (RouteCollectorProxy $endpoint) {
+        $endpoint->post('/credenciales', Auth::class . ':credenciales');
+        $endpoint->post('/registro', Auth::class . ':registrar');
+        $endpoint->put('/refresh/{id:[0-9]+}', Auth::class . ':guardarRefresh');
+        $endpoint->post('/refresh/{id:[0-9]+}/verificar', Auth::class . ':verificarRefresh');
+    });
 });
