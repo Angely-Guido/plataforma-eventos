@@ -24,4 +24,13 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->put('/refresh/{id:[0-9]+}', Auth::class . ':guardarRefresh');
         $endpoint->post('/refresh/{id:[0-9]+}/verificar', Auth::class . ':verificarRefresh');
     });
+
+    
+    $api->group('/usuarios', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('', Usuario::class . ':listar');
+        $endpoint->get('/{id:[0-9]+}', Usuario::class . ':obtener');
+        $endpoint->post('', Usuario::class . ':crear');
+        $endpoint->put('/{id:[0-9]+}', Usuario::class . ':actualizar');
+        $endpoint->patch('/{id:[0-9]+}/estado', Usuario::class . ':cambiarEstado');
+    });
 });
