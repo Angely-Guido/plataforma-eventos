@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:9.7
+    container_name: eventos_db
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: plataforma_eventos
+      TZ: America/Costa_Rica
+    ports:
+      - 3307:3306
+    volumes:
+      - ./db_dump:/docker-entrypoint-initdb.d
+      - ./mysql:/var/lib/mysql
+    secrets:
+      - db_password
+
+  data:
+    container_name: eventos_data
+    build:
+      context: .
+      dockerfile: ./Data/Dockerfile
+    volumes:
+      - ./Data/public:/var/www/html/public
+      - ./Data/src:/var/www/html/src
+    ports:
+      - 8080:80
+    depends_on:
+      - db
+
+  business:
+    container_name: eventos_business
+    build:
+      context: .
+      dockerfile: ./Business/Dockerfile
+    volumes:
+      - ./Business/public:/var/www/html/public
+      - ./Business/src:/var/www/html/src
+    ports:
+      - 9090:80
+    depends_on:
+      - data
+
+secrets:
+  db_password:
+    file: ./db_password.txt
