@@ -3,6 +3,7 @@
 use GuzzleHttp\Exception\ConnectException;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpException;
+use JimTools\JwtAuth\Exceptions\AuthorizationException;
 
 $mostrarDetalle = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
@@ -17,6 +18,9 @@ $errorMiddleware->setDefaultErrorHandler(
                 405 => 'Método no permitido.',
                 default => $e->getMessage(),
             };
+        } elseif ($e instanceof AuthorizationException) {
+            $status = 401;
+            $mensaje = 'Token inválido o ausente.';
         } elseif ($e instanceof ConnectException) {
             $status = 502;
             $mensaje = 'El servicio de datos no está disponible.';

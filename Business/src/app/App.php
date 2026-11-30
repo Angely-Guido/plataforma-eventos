@@ -19,6 +19,7 @@ $app->addRoutingMiddleware();
 
 require_once "config.php";
 require_once "routes.php";
+require_once "jwt.php";
 require_once "errores.php";
 require_once "cors.php";
 
