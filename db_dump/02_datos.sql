@@ -28,7 +28,8 @@ INSERT INTO lugar (id_lugar, nombre, direccion, capacidad) VALUES
 -- Usuarios
 --  1 Administrador | 2-3 Organizadores | 4-5 Ayudantes
 --  6-9 Clientes    | 10 Cliente desactivado (para probar el rechazo)
-SET @hash = '$2y$10$fEbLmLSa279fMfpdo.dWKOMnZlcI2l7wv2ktpUBoRzSxA62co44eu';
+-- Contraseña de todos los usuarios semilla: 1234
+SET @hash = '$2y$10$kQZ1HyC3j1OHxzE/ZEDnse2wLr7pt4AjxZb.m36knF7NTFqb/m.NG';
 SET @registro = NOW() - INTERVAL 60 DAY;
 
 INSERT INTO usuario
