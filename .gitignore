@@ -5,3 +5,5 @@
 node_modules/
 mysql/
 db_password.txt
+Business/public/banners/*
+!Business/public/banners/.htaccess

@@ -68,6 +68,8 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->get('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':listar');
         $endpoint->post('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':crear')
             ->add(new RolMiddleware(['Organizador']));
+        $endpoint->post('/{id:[0-9]+}/banner', Evento::class . ':subirBanner')
+            ->add(new RolMiddleware(['Organizador']));
     });
 
     $api->group('/tipos-entrada', function (RouteCollectorProxy $endpoint) {

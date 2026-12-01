@@ -11,6 +11,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Validators\EventoValidator;
 
 final class Evento {
+
     public function __construct(private ContainerInterface $container) {}
 
     public function listar(Request $request, Response $response): Response {
@@ -129,6 +130,44 @@ final class Evento {
 
         return $this->reenviar($response,
             $this->container->get(DataService::class)->delete('eventos/' . $idEvento));
+    }
+
+    public function subirBanner(Request $request, Response $response, array $args): Response {
+        [$idUsuario] = $this->usuario($request);
+        $idEvento = (int) $args['id'];
+
+        $problema = $this->revisarDueno($idEvento, $idUsuario);
+        if ($problema !== null) {
+            return $this->json($response, ['ok' => false, 'error' => $problema[1]], $problema[0]);
+        }
+
+        $archivo = $request->getUploadedFiles()['banner'] ?? null;
+        if ($archivo === null || $archivo->getError() !== UPLOAD_ERR_OK) {
+            return $this->json($response, ['ok' => false, 'error' => 'Datos inválidos.',
+                'errores' => ['banner' => 'Debe enviar una imagen de máximo 2 MB.']], 422);
+        }
+        if ($archivo->getSize() > 2 * 1024 * 1024) {
+            return $this->json($response, ['ok' => false, 'error' => 'Datos inválidos.',
+                'errores' => ['banner' => 'La imagen no puede pesar más de 2 MB.']], 422);
+        }
+
+        $tipos = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $rutaTemporal = $archivo->getStream()->getMetadata('uri');
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($rutaTemporal);
+        if (!isset($tipos[$mime])) {
+            return $this->json($response, ['ok' => false, 'error' => 'Datos inválidos.',
+                'errores' => ['banner' => 'Solo se aceptan imágenes JPG, PNG o WEBP.']], 422);
+        }
+
+        $carpeta = __DIR__ . '/../../public/banners';
+        if (!is_dir($carpeta)) {
+            mkdir($carpeta, 0755, true);
+        }
+        $nombre = bin2hex(random_bytes(16)) . '.' . $tipos[$mime];
+        $archivo->moveTo($carpeta . '/' . $nombre);
+
+        return $this->reenviar($response, $this->container->get(DataService::class)
+            ->patch('eventos/' . $idEvento . '/banner', ['imagen_banner' => 'banners/' . $nombre]));
     }
 
     private function revisarDueno(int $idEvento, int $idUsuario): ?array {
