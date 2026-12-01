@@ -71,6 +71,12 @@ const OPCIONES: OpcionMenu[] = [
     ruta: '/categorias',
     roles: [Roles.Administrador],
   },
+  {
+    etiqueta: 'Lugares',
+    icono: 'location_on',
+    ruta: '/lugares',
+    roles: [Roles.Administrador],
+  },
 ];
 
 @Component({
