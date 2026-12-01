@@ -38,6 +38,10 @@ $app->group('/api', function (RouteCollectorProxy $api) {
     $api->group('/eventos', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('', Evento::class . ':listar');
         $endpoint->get('/{id:[0-9]+}', Evento::class . ':obtener');
+        $endpoint->post('', Evento::class . ':crear')
+            ->add(new RolMiddleware(['Organizador']));
+        $endpoint->put('/{id:[0-9]+}', Evento::class . ':actualizar')
+            ->add(new RolMiddleware(['Organizador']));
     });
 
     $api->get('/mis-eventos', Evento::class . ':misEventos')
