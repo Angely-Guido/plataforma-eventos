@@ -65,7 +65,15 @@ $app->group('/api', function (RouteCollectorProxy $api) {
             ->add(new RolMiddleware(['Organizador']));
         $endpoint->delete('/{id:[0-9]+}', Evento::class . ':eliminar')
             ->add(new RolMiddleware(['Organizador']));
+        $endpoint->get('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':listar');
+        $endpoint->post('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':crear')
+            ->add(new RolMiddleware(['Organizador']));
     });
+
+    $api->group('/tipos-entrada', function (RouteCollectorProxy $endpoint) {
+        $endpoint->put('/{id:[0-9]+}', TipoEntrada::class . ':actualizar');
+        $endpoint->delete('/{id:[0-9]+}', TipoEntrada::class . ':eliminar');
+    })->add(new RolMiddleware(['Organizador']));
 
     $api->get('/mis-eventos', Evento::class . ':misEventos')
         ->add(new RolMiddleware(['Organizador', 'Ayudante']));
