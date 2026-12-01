@@ -44,17 +44,3 @@ export interface Pagina<T> {
     pagina: number;
     limite: number;
 }
-
-export interface EventoOpcion {
-    id_evento: number;
-    titulo: string;
-    fecha_inicio: string;
-    estado: string;
-}
-
-export interface Ayudante {
-    id_usuario: number;
-    nombre: string;
-    apellidos: string;
-    correo: string;
-}

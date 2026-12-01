@@ -6,8 +6,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
-
-import { Ayudante, EventoOpcion } from '../../shared/models/interfaces';
+import { AyudanteModel } from '../../shared/models/ayudante-model';
+import { EventoModel } from '../../shared/models/evento-model';
 import { AyudanteService } from '../../shared/services/ayudante-service';
 
 @Component({
@@ -26,9 +26,9 @@ import { AyudanteService } from '../../shared/services/ayudante-service';
 export class AyudantesComponent {
   private readonly srvAyudantes = inject(AyudanteService);
 
-  readonly eventos = signal<EventoOpcion[]>([]);
-  readonly disponibles = signal<Ayudante[]>([]);
-  readonly asignados = signal<Ayudante[]>([]);
+  readonly eventos = signal<EventoModel[]>([]);
+  readonly disponibles = signal<AyudanteModel[]>([]);
+  readonly asignados = signal<AyudanteModel[]>([]);
   readonly idEvento = signal<number | null>(null);
   readonly idAyudante = signal<number | null>(null);
   readonly cargando = signal(false);
