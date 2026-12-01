@@ -14,3 +14,23 @@ export interface EventoModel {
     imagen_banner: string | null;
     finalizado: boolean;
 }
+
+export interface EventoInput {
+    titulo: string;
+    descripcion: string;
+    fecha_inicio: string;
+    fecha_fin: string;
+    id_categoria: number;
+    id_lugar: number;
+}
+
+export interface CategoriaOpcion {
+    id_categoria: number;
+    nombre: string;
+}
+
+export interface LugarOpcion {
+    id_lugar: number;
+    nombre: string;
+    capacidad: number;
+}

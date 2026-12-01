@@ -1,5 +1,7 @@
 import { DatePipe, NgTemplateOutlet} from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
+import { FrmEvento, ResultadoFrmEvento } from '../forms/frm-evento/frm-evento';
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -25,6 +27,7 @@ type Accion = 'publicar' | 'cancelar' | 'eliminar';
 export class MisEventosComponent implements OnInit {
   private readonly srvAuth = inject(AuthService);
   protected readonly srvEventos = inject(EventoService);
+  private readonly dialog = inject(MatDialog);
 
   readonly limite = 10;
   readonly eventos = signal<EventoModel[]>([]);
@@ -65,6 +68,49 @@ export class MisEventosComponent implements OnInit {
   cargar(pagina: number): void {
     this.pagina.set(pagina);
     this.srvEventos.buscarMisEventos({ pagina: pagina, limite: this.limite });
+  }
+
+    abrirFormulario(evento?: EventoModel): void {
+    const dialogRef = this.dialog.open(FrmEvento, {
+      width: '100%',
+      maxWidth: '40rem',
+      data: { titulo: evento ? 'Editar evento' : 'Nuevo evento', data: evento },
+      disableClose: true,
+    });
+
+    dialogRef.afterClosed().subscribe((resultado: ResultadoFrmEvento | false | undefined) => {
+      if (!resultado) {
+        return;
+      }
+      this.mensaje.set('');
+      this.mensajeError.set('');
+
+      this.srvEventos.guardar(resultado.datos, evento?.id_evento).subscribe({
+        next: (respuesta) => {
+          const guardado = respuesta.data;
+          const texto = evento ? `Se guardaron los cambios de "${guardado.titulo}".` : `"${guardado.titulo}" se creó como borrador.`;
+          if (resultado.banner === null) {
+            this.mensaje.set(texto);
+            this.cargar(this.pagina());
+            return;
+          }
+          this.srvEventos.subirBanner(guardado.id_evento, resultado.banner).subscribe({
+            next: () => {
+              this.mensaje.set(texto);
+              this.cargar(this.pagina());
+            },
+            error: (e: HttpErrorResponse) => {
+              this.mensajeError.set(`${texto} Pero el banner no se pudo subir: ${e.error?.error ?? 'error desconocido'}`);
+              this.cargar(this.pagina());
+            },
+          });
+        },
+        error: (e: HttpErrorResponse) => {
+          const detalle = Object.values(e.error?.errores ?? {}).join(' ');
+          this.mensajeError.set(`${e.error?.error ?? 'No se pudo guardar el evento.'} ${detalle}`.trim());
+        },
+      });
+    });
   }
 
   // Lo que se muestra: "finalizado" se calcula por fecha y no es un estado de la BD

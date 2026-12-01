@@ -2,7 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 
 import { environment } from '../../../environments/environment';
-import { EventoModel } from '../models/evento-model';
+import { CategoriaOpcion, EventoInput, EventoModel, LugarOpcion } from '../models/evento-model';
 
 type ParametroEvento = Record<string, string | number | boolean>;
 
@@ -21,6 +21,11 @@ interface RespuestaEvento {
     data: EventoModel;
 }
 
+interface RespuestaOpciones<T> {
+    ok: boolean;
+    data: { items: T[] };
+}
+
 const _SERVIDOR = environment.servidor;
 
 @Service()
@@ -29,6 +34,17 @@ export class EventoService {
     private readonly parametros = signal<ParametroEvento | null>(null);
     private readonly eventoId = signal<number | null>(null);
     private readonly parametrosMios = signal<ParametroEvento | null>(null);
+
+    private readonly opcionesActivas = signal(false);
+
+    // Listas para los select del formulario (hasta 100)
+    readonly categorias = httpResource<RespuestaOpciones<CategoriaOpcion>>(() =>
+        this.opcionesActivas() ? { url: `${_SERVIDOR}/categorias`, params: { limite: 100 } } : undefined,
+    );
+
+    readonly lugares = httpResource<RespuestaOpciones<LugarOpcion>>(() =>
+        this.opcionesActivas() ? { url: `${_SERVIDOR}/lugares`, params: { limite: 100 } } : undefined,
+    );
 
     readonly eventos = httpResource<RespuestaEventos>(() => {
         const parametros = this.parametros();
@@ -76,6 +92,23 @@ export class EventoService {
 
     public eliminar(id: number) {
         return this.http.delete<{ ok: boolean; data: null }>(`${_SERVIDOR}/eventos/${id}`);
+    }
+
+    public cargarOpciones(): void {
+        this.opcionesActivas.set(true);
+    }
+
+    public guardar(datos: EventoInput, id?: number) {
+        if (id) {
+            return this.http.put<RespuestaEvento>(`${_SERVIDOR}/eventos/${id}`, datos);
+        }
+        return this.http.post<RespuestaEvento>(`${_SERVIDOR}/eventos`, datos);
+    }
+
+    public subirBanner(id: number, archivo: File) {
+        const datos = new FormData();
+        datos.append('banner', archivo);
+        return this.http.post<RespuestaEvento>(`${_SERVIDOR}/eventos/${id}/banner`, datos);
     }
 
     public filtrar(parametros: ParametroEvento): void {

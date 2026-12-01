@@ -1,0 +1,107 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold">{{ titulo }}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <form id="frmEvento" [formRoot]="frmEvento" class="grid gap-1 py-2">
+
+        <mat-form-field appearance="outline">
+            <mat-label>Título</mat-label>
+            <input matInput type="text" [formField]="frmEvento.titulo" />
+            @if (frmEvento.titulo().touched() && frmEvento.titulo().invalid()) {
+            @for (error of frmEvento.titulo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Descripción (opcional)</mat-label>
+            <textarea matInput rows="3" [formField]="frmEvento.descripcion"></textarea>
+            @if (frmEvento.descripcion().touched() && frmEvento.descripcion().invalid()) {
+            @for (error of frmEvento.descripcion().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <div class="grid gap-x-4 sm:grid-cols-2">
+            <mat-form-field appearance="outline">
+                <mat-label>Inicio</mat-label>
+                <input matInput type="datetime-local" [formField]="frmEvento.fecha_inicio" />
+                @if (frmEvento.fecha_inicio().touched() && frmEvento.fecha_inicio().invalid()) {
+                @for (error of frmEvento.fecha_inicio().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Fin</mat-label>
+                <input matInput type="datetime-local" [formField]="frmEvento.fecha_fin" />
+                @if (frmEvento.fecha_fin().touched() && frmEvento.fecha_fin().invalid()) {
+                @for (error of frmEvento.fecha_fin().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Categoría</mat-label>
+            <select matNativeControl [formField]="frmEvento.id_categoria">
+                <option value="" disabled>Elija una categoría</option>
+                @if (srvEventos.categorias.hasValue()) {
+                @for (c of srvEventos.categorias.value().data.items; track c.id_categoria) {
+                <option [value]="c.id_categoria">{{ c.nombre }}</option>
+                }
+                }
+            </select>
+            @if (frmEvento.id_categoria().touched() && frmEvento.id_categoria().invalid()) {
+            @for (error of frmEvento.id_categoria().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Lugar</mat-label>
+            <select matNativeControl [formField]="frmEvento.id_lugar">
+                <option value="" disabled>Elija un lugar</option>
+                @if (srvEventos.lugares.hasValue()) {
+                @for (l of srvEventos.lugares.value().data.items; track l.id_lugar) {
+                <option [value]="l.id_lugar">{{ l.nombre }} · {{ l.capacidad }} personas</option>
+                }
+                }
+            </select>
+            @if (frmEvento.id_lugar().touched() && frmEvento.id_lugar().invalid()) {
+            @for (error of frmEvento.id_lugar().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <fieldset class="m-0 border-0 border-t border-lavanda/45 p-0 pt-3">
+            <legend class="mb-2 p-0 font-medium text-imperial">Banner</legend>
+            <div class="grid aspect-video place-items-center overflow-hidden rounded-xl border-2 border-dashed border-lavanda bg-[#FAF8FC]">
+                @if (vistaPrevia(); as img) {
+                <img [src]="img" alt="Vista previa del banner" class="h-full w-full object-cover" />
+                } @else {
+                <span class="text-secundario">Sin imagen</span>
+                }
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button matButton type="button" (click)="archivo.click()">
+                    <mat-icon fontSet="material-symbols-outlined">upload</mat-icon> Subir imagen
+                </button>
+                <span class="text-xs text-secundario">JPG, PNG o WEBP · máximo 2 MB</span>
+                <input #archivo type="file" accept="image/jpeg,image/png,image/webp" class="hidden" (change)="elegirBanner($event)" />
+            </div>
+            @if (errorBanner()) {
+            <p class="m-0 mt-1 text-sm text-error" role="alert">{{ errorBanner() }}</p>
+            }
+        </fieldset>
+    </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button matButton type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button matButton="filled" type="submit" form="frmEvento" [disabled]="frmEvento().invalid()">Guardar</button>
+</mat-dialog-actions>

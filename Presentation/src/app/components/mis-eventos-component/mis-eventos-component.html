@@ -2,9 +2,9 @@
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 id="titulo-mis-eventos" class="m-0 text-[32px] font-medium text-imperial">Mis eventos</h1>
         @if (esOrganizador()) {
-        <a matButton="filled" routerLink="/mis-eventos/nuevo" class="w-full sm:w-auto">
+        <button matButton="filled" type="button" (click)="abrirFormulario()" class="w-full sm:w-auto">
             <mat-icon fontSet="material-symbols-outlined">add</mat-icon> Nuevo evento
-        </a>
+        </button>
         }
     </div>
 
@@ -74,9 +74,9 @@
                     <td class="px-4 py-2">
                         <div class="flex justify-end gap-0.5">
                             @if (puedeEditar(e)) {
-                            <a matIconButton [routerLink]="['/mis-eventos', e.id_evento, 'editar']" matTooltip="Editar" aria-label="Editar {{ e.titulo }}">
-                                <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
-                            </a>
+                                <button matIconButton type="button" (click)="abrirFormulario(e)" matTooltip="Editar" aria-label="Editar {{ e.titulo }}">
+                                    <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                                </button>
                             }
                             <a matIconButton [routerLink]="['/mis-eventos', e.id_evento, 'tipos']" matTooltip="Tipos de entrada" aria-label="Tipos de entrada de {{ e.titulo }}">
                                 <mat-icon fontSet="material-symbols-outlined">confirmation_number</mat-icon>
@@ -122,9 +122,9 @@
                 </button>
                 <mat-menu #menu="matMenu">
                     @if (puedeEditar(e)) {
-                    <a mat-menu-item [routerLink]="['/mis-eventos', e.id_evento, 'editar']">
-                        <mat-icon fontSet="material-symbols-outlined">edit</mat-icon> Editar
-                    </a>
+                        <button mat-menu-item type="button" (click)="abrirFormulario(e)">
+                            <mat-icon fontSet="material-symbols-outlined">edit</mat-icon> Editar
+                        </button>
                     }
                     <a mat-menu-item [routerLink]="['/mis-eventos', e.id_evento, 'tipos']">
                         <mat-icon fontSet="material-symbols-outlined">confirmation_number</mat-icon> Tipos de entrada
