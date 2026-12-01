@@ -7,6 +7,8 @@ namespace App\controllers;
 use App\Models\Evento as EventoModel;
 use App\Models\Lugar;
 use App\Models\TipoEntrada;
+use App\Models\Entrada;
+use App\Models\EventoAyudante;
 use Illuminate\Database\QueryException;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -109,6 +111,84 @@ final class Evento {
         }
 
         return $this->guardar($response, $evento, 200);
+    }
+    
+    public function publicar(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+
+        $evento = EventoModel::find((int) $args['id']);
+        if ($evento === null) {
+            return $this->json($response, ['ok' => false, 'error' => 'Evento no encontrado.'], 404);
+        }
+        if ($evento->estado !== 'borrador') {
+            return $this->json($response, ['ok' => false, 'error' => 'Solo se puede publicar un evento en borrador.'], 409);
+        }
+        if (strtotime((string) $evento->fecha_fin) < time()) {
+            return $this->json($response, ['ok' => false, 'error' => 'No se puede publicar un evento finalizado.'], 409);
+        }
+
+        $evento->estado = 'publicado';
+        $evento->save();
+
+        $datos = $this->consultaBase()->where('evento.id_evento', $evento->id_evento)->first();
+
+        return $this->json($response, ['ok' => true, 'data' => $datos->toArray()], 200);
+    }
+
+    public function cancelar(Request $request, Response $response, array $args): Response {
+        $eloquent = $this->container->get('eloquent');
+
+        $evento = EventoModel::find((int) $args['id']);
+        if ($evento === null) {
+            return $this->json($response, ['ok' => false, 'error' => 'Evento no encontrado.'], 404);
+        }
+        if ($evento->estado === 'cancelado') {
+            return $this->json($response, ['ok' => false, 'error' => 'El evento ya está cancelado.'], 409);
+        }
+        if (strtotime((string) $evento->fecha_fin) < time()) {
+            return $this->json($response, ['ok' => false, 'error' => 'No se puede cancelar un evento finalizado.'], 409);
+        }
+
+        $canceladas = 0;
+        $eloquent->connection()->transaction(function () use ($evento, &$canceladas) {
+            $evento->estado = 'cancelado';
+            $evento->save();
+
+            $canceladas = Entrada::query()
+                ->whereIn('id_tipo_entrada',
+                    TipoEntrada::query()->where('id_evento', $evento->id_evento)->select('id_tipo_entrada'))
+                ->where('estado', 'confirmada')
+                ->update(['estado' => 'cancelada']);
+        });
+
+        $datos = $this->consultaBase()->where('evento.id_evento', $evento->id_evento)->first()->toArray();
+        $datos['entradas_canceladas'] = $canceladas;
+
+        return $this->json($response, ['ok' => true, 'data' => $datos], 200);
+    }
+
+    public function eliminar(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+
+        $evento = EventoModel::find((int) $args['id']);
+        if ($evento === null) {
+            return $this->json($response, ['ok' => false, 'error' => 'Evento no encontrado.'], 404);
+        }
+        if ($evento->estado !== 'borrador') {
+            return $this->json($response, ['ok' => false,
+                'error' => 'Solo se puede borrar un evento en borrador. Los publicados se cancelan.'], 409);
+        }
+
+        $tieneTipos = TipoEntrada::query()->where('id_evento', $evento->id_evento)->exists();
+        $tieneAyudantes = EventoAyudante::query()->where('id_evento', $evento->id_evento)->exists();
+        if ($tieneTipos || $tieneAyudantes) {
+            return $this->json($response, ['ok' => false,
+                'error' => 'No se puede borrar: el evento tiene tipos de entrada o ayudantes.'], 409);
+        }
+
+        $evento->delete();
+
+        return $this->json($response, ['ok' => true, 'data' => null], 200);
     }
 
     private function consultaBase() {
