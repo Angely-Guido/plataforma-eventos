@@ -48,6 +48,8 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->delete('/{id:[0-9]+}', Lugar::class . ':eliminar');
     });
 
+    $api->get('/ayudantes', Ayudante::class . ':disponibles');
+
     $api->group('/eventos', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('', Evento::class . ':listar');
         $endpoint->get('/{id:[0-9]+}', Evento::class . ':obtener');
@@ -61,6 +63,9 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->get('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':listar');
         $endpoint->post('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':crear');
         $endpoint->patch('/{id:[0-9]+}/banner', Evento::class . ':guardarBanner');
+        $endpoint->get('/{id:[0-9]+}/ayudantes', Ayudante::class . ':listar');
+        $endpoint->post('/{id:[0-9]+}/ayudantes', Ayudante::class . ':asignar');
+        $endpoint->delete('/{id:[0-9]+}/ayudantes/{idAyudante:[0-9]+}', Ayudante::class . ':quitar');
     });
 
     $api->group('/tipos-entrada', function (RouteCollectorProxy $endpoint) {

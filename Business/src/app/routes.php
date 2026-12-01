@@ -70,6 +70,12 @@ $app->group('/api', function (RouteCollectorProxy $api) {
             ->add(new RolMiddleware(['Organizador']));
         $endpoint->post('/{id:[0-9]+}/banner', Evento::class . ':subirBanner')
             ->add(new RolMiddleware(['Organizador']));
+        $endpoint->get('/{id:[0-9]+}/ayudantes', Ayudante::class . ':listar')
+            ->add(new RolMiddleware(['Organizador']));
+        $endpoint->post('/{id:[0-9]+}/ayudantes', Ayudante::class . ':asignar')
+            ->add(new RolMiddleware(['Organizador']));
+        $endpoint->delete('/{id:[0-9]+}/ayudantes/{idAyudante:[0-9]+}', Ayudante::class . ':quitar')
+            ->add(new RolMiddleware(['Organizador']));
     });
 
     $api->group('/tipos-entrada', function (RouteCollectorProxy $endpoint) {
@@ -82,6 +88,9 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->get('/mias', Entrada::class . ':mias');
         $endpoint->patch('/{id:[0-9]+}/cancelar', Entrada::class . ':cancelar');
     })->add(new RolMiddleware(['Cliente']));
+
+    $api->get('/ayudantes', Ayudante::class . ':disponibles')
+        ->add(new RolMiddleware(['Organizador']));
 
     $api->get('/mis-eventos', Evento::class . ':misEventos')
         ->add(new RolMiddleware(['Organizador', 'Ayudante']));
