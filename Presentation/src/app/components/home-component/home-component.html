@@ -1,0 +1,17 @@
+<mat-card class="m-4">
+    <mat-card-header>
+        <mat-card-title>Inicio</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+        @if (srvAuth.usuario(); as usuario) {
+        <p>Bienvenido, {{ usuario.nombre }}. Su rol es {{ usuario.rol }}.</p>
+        } @else {
+        <p>No ha iniciado sesión.</p>
+        }
+    </mat-card-content>
+    <mat-card-actions>
+        <button matButton="outlined" type="button" (click)="srvAuth.cerrarSesion()">
+            Cerrar sesión
+        </button>
+    </mat-card-actions>
+</mat-card>
