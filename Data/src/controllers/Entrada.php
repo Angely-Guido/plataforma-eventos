@@ -105,6 +105,66 @@ final class Entrada {
         return $this->json($response, ['ok' => true, 'data' => $actualizada->toArray()], 200);
     }
 
+    public function validar(Request $request, Response $response): Response {
+        $eloquent = $this->container->get('eloquent');
+        $datos = (array) $request->getParsedBody();
+        $codigo = strtolower((string) ($datos['codigo'] ?? ''));
+        $idEvento = (int) ($datos['id_evento'] ?? 0);
+        $idValidador = (int) ($datos['id_validador'] ?? 0);
+
+        $evento = EventoModel::find($idEvento);
+        if ($evento === null) {
+            return $this->json($response, ['ok' => false, 'error' => 'Evento no encontrado.'], 404);
+        }
+
+        // RN-11 solo el organizador dueño o un ayudante asignado
+        $esDueno = (int) $evento->id_organizador === $idValidador;
+        $esAyudante = $eloquent->connection()->table('evento_ayudante')
+            ->where('id_evento', $idEvento)
+            ->where('id_ayudante', $idValidador)
+            ->exists();
+        if (!$esDueno && !$esAyudante) {
+            return $this->json($response, ['ok' => false,
+                'error' => 'No tiene permiso para validar entradas de este evento.'], 403);
+        }
+
+        if ($evento->estado !== 'publicado' || strtotime((string) $evento->fecha_fin) < time()) {
+            return $this->json($response, ['ok' => false, 'error' => 'El evento no está activo.'], 409);
+        }
+
+        $entrada = $this->consultaBase()->where('entrada.codigo', $codigo)->first();
+        if ($entrada === null) {
+            return $this->json($response, ['ok' => false, 'error' => 'Código no válido: la entrada no existe.'], 404);
+        }
+        if ((int) $entrada->id_evento !== $idEvento) {
+            return $this->json($response, ['ok' => false,
+                'error' => 'La entrada es de otro evento: ' . $entrada->evento . '.'], 409);
+        }
+        if ($entrada->estado === 'cancelada') {
+            return $this->json($response, ['ok' => false, 'error' => 'La entrada está cancelada.'], 409);
+        }
+
+        // RN-12 y RN-13 un solo UPDATE condicionado; si dos escaneos llegan juntos, solo uno cambia la fila
+        $filas = EntradaModel::query()
+            ->where('id_entrada', $entrada->id_entrada)
+            ->where('estado', 'confirmada')
+            ->whereNull('fecha_checkin')
+            ->update([
+                'fecha_checkin' => $eloquent->connection()->raw('NOW()'),
+                'id_validador'  => $idValidador,
+            ]);
+
+        if ($filas === 0) {
+            $usada = EntradaModel::query()->where('id_entrada', $entrada->id_entrada)->value('fecha_checkin');
+
+            return $this->json($response, ['ok' => false, 'error' => "La entrada ya fue usada ($usada)."], 409);
+        }
+
+        $validada = $this->consultaBase()->where('entrada.id_entrada', $entrada->id_entrada)->first();
+
+        return $this->json($response, ['ok' => true, 'data' => $validada->toArray()], 200);
+    }
+
     private function consultaBase() {
         return EntradaModel::query()
             ->select([

@@ -9,6 +9,7 @@ use App\Validators\CompraValidator;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use App\Validators\ValidacionValidator;
 
 final class Entrada {
 
@@ -43,6 +44,22 @@ final class Entrada {
 
         return $this->reenviar($response, $this->container->get(DataService::class)
             ->patch('entradas/' . (int) $args['id'] . '/cancelar', ['id_cliente' => $idCliente]));
+    }
+
+    public function validar(Request $request, Response $response): Response {
+        $idValidador = $this->idUsuario($request);
+        $datos = (array) $request->getParsedBody();
+
+        $errores = (new ValidacionValidator())->validate($datos);
+        if ($errores !== []) {
+            return $this->json($response, ['ok' => false, 'error' => 'Datos inválidos.', 'errores' => $errores], 422);
+        }
+
+        return $this->reenviar($response, $this->container->get(DataService::class)->post('entradas/validar', [
+            'codigo'       => $datos['codigo'],
+            'id_evento'    => $datos['id_evento'],
+            'id_validador' => $idValidador,
+        ]));
     }
 
     private function idUsuario(Request $request): int {

@@ -89,6 +89,9 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->patch('/{id:[0-9]+}/cancelar', Entrada::class . ':cancelar');
     })->add(new RolMiddleware(['Cliente']));
 
+    $api->post('/entradas/validar', Entrada::class . ':validar')
+        ->add(new RolMiddleware(['Organizador', 'Ayudante']));
+
     $api->get('/ayudantes', Ayudante::class . ':disponibles')
         ->add(new RolMiddleware(['Organizador']));
 

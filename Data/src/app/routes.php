@@ -78,5 +78,6 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->post('', Entrada::class . ':comprar');
         $endpoint->get('/cliente/{id:[0-9]+}', Entrada::class . ':delCliente');
         $endpoint->patch('/{id:[0-9]+}/cancelar', Entrada::class . ':cancelar');
+        $endpoint->post('/validar', Entrada::class . ':validar');
     });
 });
