@@ -58,7 +58,6 @@ final class Evento {
         return $this->reenviar($response,
             $this->container->get(DataService::class)->get('eventos/' . $tipo . '/' . $idUsuario, $query));
     }
-
     
     public function crear(Request $request, Response $response): Response {
         [$idUsuario] = $this->usuario($request);
@@ -91,6 +90,45 @@ final class Evento {
 
         return $this->reenviar($response,
             $this->container->get(DataService::class)->put('eventos/' . $idEvento, $this->campos($datos)));
+    }
+    
+    public function publicar(Request $request, Response $response, array $args): Response {
+        [$idUsuario] = $this->usuario($request);
+        $idEvento = (int) $args['id'];
+
+        $problema = $this->revisarDueno($idEvento, $idUsuario);
+        if ($problema !== null) {
+            return $this->json($response, ['ok' => false, 'error' => $problema[1]], $problema[0]);
+        }
+
+        return $this->reenviar($response,
+            $this->container->get(DataService::class)->patch('eventos/' . $idEvento . '/publicar'));
+    }
+
+    public function cancelar(Request $request, Response $response, array $args): Response {
+        [$idUsuario] = $this->usuario($request);
+        $idEvento = (int) $args['id'];
+
+        $problema = $this->revisarDueno($idEvento, $idUsuario);
+        if ($problema !== null) {
+            return $this->json($response, ['ok' => false, 'error' => $problema[1]], $problema[0]);
+        }
+
+        return $this->reenviar($response,
+            $this->container->get(DataService::class)->patch('eventos/' . $idEvento . '/cancelar'));
+    }
+
+    public function eliminar(Request $request, Response $response, array $args): Response {
+        [$idUsuario] = $this->usuario($request);
+        $idEvento = (int) $args['id'];
+
+        $problema = $this->revisarDueno($idEvento, $idUsuario);
+        if ($problema !== null) {
+            return $this->json($response, ['ok' => false, 'error' => $problema[1]], $problema[0]);
+        }
+
+        return $this->reenviar($response,
+            $this->container->get(DataService::class)->delete('eventos/' . $idEvento));
     }
 
     private function revisarDueno(int $idEvento, int $idUsuario): ?array {

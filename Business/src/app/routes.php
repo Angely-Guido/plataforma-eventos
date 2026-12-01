@@ -59,6 +59,12 @@ $app->group('/api', function (RouteCollectorProxy $api) {
             ->add(new RolMiddleware(['Organizador']));
         $endpoint->put('/{id:[0-9]+}', Evento::class . ':actualizar')
             ->add(new RolMiddleware(['Organizador']));
+        $endpoint->patch('/{id:[0-9]+}/publicar', Evento::class . ':publicar')
+            ->add(new RolMiddleware(['Organizador']));
+        $endpoint->patch('/{id:[0-9]+}/cancelar', Evento::class . ':cancelar')
+            ->add(new RolMiddleware(['Organizador']));
+        $endpoint->delete('/{id:[0-9]+}', Evento::class . ':eliminar')
+            ->add(new RolMiddleware(['Organizador']));
     });
 
     $api->get('/mis-eventos', Evento::class . ':misEventos')
