@@ -120,6 +120,36 @@ components:
         precio: { type: number, minimum: 0, description: 'Número, no texto. 0 = gratis', example: 15000 }
         cupo: { type: integer, minimum: 0, example: 200 }
 
+    Entrada:
+      type: object
+      properties:
+        id_entrada: { type: integer, example: 40 }
+        codigo: { type: string, description: 'Va dentro del QR', example: 84e608961223a7eac975ea19b4f7bab6 }
+        estado: { type: string, enum: [confirmada, cancelada], example: confirmada }
+        precio_pagado: { type: string, description: 'Texto con 2 decimales', example: '15000.00' }
+        fecha_emision: { type: string, example: '2026-12-01 10:47:32' }
+        fecha_checkin: { type: string, nullable: true, description: 'null si aún no se usa', example: null }
+        id_cliente: { type: integer, example: 6 }
+        id_tipo_entrada: { type: integer, example: 5 }
+        tipo: { type: string, example: General }
+        id_evento: { type: integer, example: 3 }
+        evento: { type: string, example: Feria de Emprendedores }
+        fecha_inicio: { type: string, example: '2026-12-20 09:00:00' }
+        fecha_fin: { type: string, example: '2026-12-20 17:00:00' }
+        lugar: { type: string, example: Centro de Convenciones Caribe }
+    CompraEntrada:
+      type: object
+      required: [id_tipo_entrada, cantidad]
+      properties:
+        id_tipo_entrada: { type: integer, minimum: 1, example: 5 }
+        cantidad: { type: integer, minimum: 1, maximum: 6, example: 2 }
+    ValidacionEntrada:
+      type: object
+      required: [codigo, id_evento]
+      properties:
+        codigo: { type: string, pattern: '^[0-9a-fA-F]{32}$', example: 84e608961223a7eac975ea19b4f7bab6 }
+        id_evento: { type: integer, minimum: 1, example: 3 }
+
   responses:
     NoAutenticado:
       description: Token inválido o ausente
@@ -160,3 +190,7 @@ paths:
   /mis-eventos:             { $ref: 'eventos.yaml#/mis-eventos' }
   /eventos/{id}/tipos-entrada: { $ref: 'tipos-entrada.yaml#/tipos-de-evento' }
   /tipos-entrada/{id}:         { $ref: 'tipos-entrada.yaml#/tipo-entrada' }
+  /entradas:               { $ref: 'entradas.yaml#/compra' }
+  /entradas/mias:          { $ref: 'entradas.yaml#/mias' }
+  /entradas/{id}/cancelar: { $ref: 'entradas.yaml#/cancelar' }
+  /entradas/validar:       { $ref: 'entradas.yaml#/validar' }
