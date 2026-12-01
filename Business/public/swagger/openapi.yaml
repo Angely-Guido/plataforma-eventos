@@ -24,6 +24,10 @@ tags:
   - name: Eventos
   - name: Tipos de entrada
   - name: Entradas
+  - name: Usuarios
+    description: Gestión de cuentas (solo Administrador)
+  - name: Categorías
+  - name: Lugares
 
 components:
   securitySchemes:
@@ -82,6 +86,7 @@ components:
         id_organizador: { type: integer, example: 2 }
         imagen_banner: { type: string, nullable: true, example: banners/3f2a9c.jpg }
         finalizado: { type: boolean, example: false }
+
     EventoEntrada:
       type: object
       required: [titulo, fecha_inicio, fecha_fin, id_categoria, id_lugar]
@@ -112,6 +117,7 @@ components:
         cupo: { type: integer, example: 200 }
         vendidas: { type: integer, description: Solo entradas confirmadas, example: 12 }
         disponibles: { type: integer, description: 'cupo - vendidas', example: 188 }
+
     TipoEntradaEntrada:
       type: object
       required: [nombre, precio, cupo]
@@ -137,18 +143,80 @@ components:
         fecha_inicio: { type: string, example: '2026-12-20 09:00:00' }
         fecha_fin: { type: string, example: '2026-12-20 17:00:00' }
         lugar: { type: string, example: Centro de Convenciones Caribe }
+
     CompraEntrada:
       type: object
       required: [id_tipo_entrada, cantidad]
       properties:
         id_tipo_entrada: { type: integer, minimum: 1, example: 5 }
         cantidad: { type: integer, minimum: 1, maximum: 6, example: 2 }
+
     ValidacionEntrada:
       type: object
       required: [codigo, id_evento]
       properties:
         codigo: { type: string, pattern: '^[0-9a-fA-F]{32}$', example: 84e608961223a7eac975ea19b4f7bab6 }
         id_evento: { type: integer, minimum: 1, example: 3 }
+
+    UsuarioAdmin:
+      allOf:
+        - $ref: '#/components/schemas/Usuario'
+        - type: object
+          properties:
+            activo: { type: boolean, example: true }
+    PaginaUsuarios:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/UsuarioAdmin' }
+        total: { type: integer, example: 10 }
+        pagina: { type: integer, example: 1 }
+        limite: { type: integer, example: 10 }
+
+    UsuarioEdicion:
+      type: object
+      required: [nombre, apellidos, correo]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 75, example: Ana }
+        apellidos: { type: string, minLength: 2, maxLength: 75, example: Rojas Solís }
+        correo: { type: string, format: email, maxLength: 254, example: ayudante3@example.com }
+
+    UsuarioNuevo:
+      allOf:
+        - $ref: '#/components/schemas/UsuarioEdicion'
+        - type: object
+          required: [contrasena, id_rol]
+          properties:
+            contrasena: { type: string, minLength: 8, maxLength: 64, description: 'Mayúscula, minúscula y número', example: Clave1234 }
+            id_rol: { type: integer, enum: [2, 3], description: '2 = Organizador, 3 = Ayudante', example: 3 }
+
+    Categoria:
+      type: object
+      properties:
+        id_categoria: { type: integer, example: 1 }
+        nombre: { type: string, example: Concierto }
+        descripcion: { type: string, nullable: true, example: Música en vivo }
+    CategoriaEntrada:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 50, example: Concierto }
+        descripcion: { type: string, maxLength: 255, description: 'Opcional; vacío se guarda como null', example: Música en vivo }
+    Lugar:
+      type: object
+      properties:
+        id_lugar: { type: integer, example: 1 }
+        nombre: { type: string, example: Centro de Convenciones Caribe }
+        direccion: { type: string, example: 'Limón centro, 200 m norte del parque' }
+        capacidad: { type: integer, example: 400 }
+    LugarEntrada:
+      type: object
+      required: [nombre, direccion, capacidad]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 100, example: Centro de Convenciones Caribe }
+        direccion: { type: string, minLength: 2, maxLength: 255, example: 'Limón centro, 200 m norte del parque' }
+        capacidad: { type: integer, minimum: 1, example: 400 }
 
   responses:
     NoAutenticado:
@@ -194,3 +262,10 @@ paths:
   /entradas/mias:          { $ref: 'entradas.yaml#/mias' }
   /entradas/{id}/cancelar: { $ref: 'entradas.yaml#/cancelar' }
   /entradas/validar:       { $ref: 'entradas.yaml#/validar' }
+  /usuarios:              { $ref: 'usuarios.yaml#/usuarios' }
+  /usuarios/{id}:         { $ref: 'usuarios.yaml#/usuario' }
+  /usuarios/{id}/estado:  { $ref: 'usuarios.yaml#/estado' }
+  /categorias:       { $ref: 'categorias.yaml#/lista' }
+  /categorias/{id}:  { $ref: 'categorias.yaml#/item' }
+  /lugares:          { $ref: 'lugares.yaml#/lista' }
+  /lugares/{id}:     { $ref: 'lugares.yaml#/item' }
