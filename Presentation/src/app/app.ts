@@ -35,6 +35,12 @@ const OPCIONES: OpcionMenu[] = [
     ruta: '/mis-entradas',
     roles: [Roles.Cliente],
   },
+  {
+    etiqueta: 'Mis eventos',
+    icono: 'event_note',
+    ruta: '/mis-eventos',
+    roles: [Roles.Organizador, Roles.Ayudante],
+  },
   { 
     etiqueta: 'Ayudantes', 
     icono: 'group', 

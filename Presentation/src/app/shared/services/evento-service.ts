@@ -28,6 +28,7 @@ export class EventoService {
     http = inject(HttpClient);
     private readonly parametros = signal<ParametroEvento | null>(null);
     private readonly eventoId = signal<number | null>(null);
+    private readonly parametrosMios = signal<ParametroEvento | null>(null);
 
     readonly eventos = httpResource<RespuestaEventos>(() => {
         const parametros = this.parametros();
@@ -45,8 +46,36 @@ export class EventoService {
         return id === null ? undefined : `${_SERVIDOR}/eventos/${id}`;
     });
 
+    readonly misEventos = httpResource<RespuestaEventos>(() => {
+        const parametros = this.parametrosMios();
+        if (parametros === null) {
+            return undefined;
+        }
+        return {
+            url: `${_SERVIDOR}/mis-eventos`,
+            params: parametros,
+        };
+    });
+
     public buscarPorId(id: number): void {
         this.eventoId.set(id);
+    }
+
+        public buscarMisEventos(parametros: ParametroEvento): void {
+        this.parametrosMios.set({ ...parametros });
+    }
+
+    public publicar(id: number) {
+        return this.http.patch<RespuestaEvento>(`${_SERVIDOR}/eventos/${id}/publicar`, {});
+    }
+
+    public cancelar(id: number) {
+        return this.http.patch<{ ok: boolean; data: EventoModel & { entradas_canceladas: number } }>(
+            `${_SERVIDOR}/eventos/${id}/cancelar`, {});
+    }
+
+    public eliminar(id: number) {
+        return this.http.delete<{ ok: boolean; data: null }>(`${_SERVIDOR}/eventos/${id}`);
     }
 
     public filtrar(parametros: ParametroEvento): void {

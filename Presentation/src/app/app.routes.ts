@@ -45,6 +45,13 @@ export const routes: Routes = [
             import('./components/mis-entradas-component/mis-entradas-component').then((m) => m.MisEntradasComponent),
     },
     {
+        path: 'mis-eventos',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Organizador, Roles.Ayudante] },
+        loadComponent: () =>
+            import('./components/mis-eventos-component/mis-eventos-component').then((m) => m.MisEventosComponent),
+    },
+    {
         path: 'ayudantes',
         canActivate: [authGuard],
         data: { roles: [Roles.Organizador] },
