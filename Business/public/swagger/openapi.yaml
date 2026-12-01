@@ -1,0 +1,142 @@
+openapi: 3.0.3
+
+info:
+  title: Plataforma de eventos · API
+  version: 1.0.0
+  description: |
+    API REST del proyecto final IF0009 Desarrollo de Software IV (UCR).
+
+    **Cómo probar las rutas protegidas:**
+    1. Ejecute **POST /auth/login** con uno de los usuarios de prueba.
+    2. Copie el `access_token` de la respuesta.
+    3. Péguelo en el botón **Authorize** (arriba a la derecha).
+
+    **Usuarios de prueba** (contraseña `1234`): admin@example.com,
+    organizador1@example.com, ayudante1@example.com, cliente1@example.com.
+
+servers:
+  - url: http://localhost:9090/api
+    description: Local (Docker)
+
+tags:
+  - name: Autenticación
+    description: Registro, inicio y cierre de sesión
+  - name: Eventos
+  - name: Tipos de entrada
+  - name: Entradas
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        ok:      { type: boolean, example: false }
+        error:   { type: string,  example: Datos inválidos. }
+        errores:
+          type: object
+          description: Solo en 422. Un mensaje por campo.
+          additionalProperties: { type: string }
+          example: { titulo: El título es obligatorio y debe tener entre 3 y 150 caracteres. }
+
+    Usuario:
+      type: object
+      properties:
+        id_usuario: { type: integer, example: 2 }
+        nombre:     { type: string,  example: Olga }
+        apellidos:  { type: string,  example: Mora Vega }
+        correo:     { type: string,  example: organizador1@example.com }
+        id_rol:     { type: integer, example: 2 }
+        rol:        { type: string,  example: Organizador }
+
+    Sesion:
+      type: object
+      properties:
+        ok: { type: boolean, example: true }
+        data:
+          type: object
+          properties:
+            access_token:  { type: string, description: Dura 1 hora }
+            refresh_token: { type: string, description: Dura 7 días; sirve una sola vez }
+            usuario:       { $ref: '#/components/schemas/Usuario' }
+    
+    Evento:
+      type: object
+      properties:
+        id_evento: { type: integer, example: 1 }
+        titulo: { type: string, example: Concierto de fin de año }
+        descripcion: { type: string, nullable: true, example: Bandas locales en vivo. }
+        fecha_inicio: { type: string, example: '2027-01-15 19:00:00' }
+        fecha_fin: { type: string, example: '2027-01-15 23:00:00' }
+        estado: { type: string, enum: [borrador, publicado, cancelado], example: borrador }
+        id_categoria: { type: integer, example: 1 }
+        categoria: { type: string, example: Concierto }
+        id_lugar: { type: integer, example: 1 }
+        lugar: { type: string, example: Centro de Convenciones Caribe }
+        capacidad: { type: integer, example: 300 }
+        id_organizador: { type: integer, example: 2 }
+        imagen_banner: { type: string, nullable: true, example: banners/3f2a9c.jpg }
+        finalizado: { type: boolean, example: false }
+    EventoEntrada:
+      type: object
+      required: [titulo, fecha_inicio, fecha_fin, id_categoria, id_lugar]
+      properties:
+        titulo: { type: string, minLength: 3, maxLength: 150, example: Concierto de fin de año }
+        descripcion: { type: string, maxLength: 2000, example: Bandas locales en vivo. }
+        fecha_inicio: { type: string, description: 'AAAA-MM-DD HH:MM:SS', example: '2027-01-15 19:00:00' }
+        fecha_fin: { type: string, description: 'Debe ser posterior a fecha_inicio', example: '2027-01-15 23:00:00' }
+        id_categoria: { type: integer, example: 1 }
+        id_lugar: { type: integer, example: 1 }
+    PaginaEventos:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Evento' }
+        total: { type: integer, example: 1 }
+        pagina: { type: integer, example: 1 }
+        limite: { type: integer, example: 10 }
+
+  responses:
+    NoAutenticado:
+      description: Token inválido o ausente
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    SinPermiso:
+      description: El rol no tiene permiso, o no es el dueño
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoEncontrado:
+      description: No existe
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflicto:
+      description: Lo impide una regla de negocio
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    DatosInvalidos:
+      description: Validación fallida
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+paths:
+  /auth/register: { $ref: 'auth.yaml#/register' }
+  /auth/login:    { $ref: 'auth.yaml#/login' }
+  /auth/refresh:  { $ref: 'auth.yaml#/refresh' }
+  /auth/logout:   { $ref: 'auth.yaml#/logout' }
+  /eventos:                 { $ref: 'eventos.yaml#/eventos' }
+  /eventos/{id}:            { $ref: 'eventos.yaml#/evento' }
+  /eventos/{id}/publicar:   { $ref: 'eventos.yaml#/publicar' }
+  /eventos/{id}/cancelar:   { $ref: 'eventos.yaml#/cancelar' }
+  /eventos/{id}/banner:     { $ref: 'eventos.yaml#/banner' }
+  /mis-eventos:             { $ref: 'eventos.yaml#/mis-eventos' }
