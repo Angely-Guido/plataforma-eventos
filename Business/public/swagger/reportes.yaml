@@ -1,0 +1,62 @@
+dashboard:
+  get:
+    tags: [Reportes]
+    summary: Indicadores generales (Administrador, Organizador)
+    description: |
+      El Administrador ve todo; el Organizador solo sus eventos.
+      Entradas e ingresos cuentan solo entradas confirmadas.
+      La tasa de asistencia considera solo eventos publicados que ya empezaron.
+    security:
+      - bearerAuth: []
+    responses:
+      '200': { description: 'total_eventos, eventos_activos, entradas_vendidas, ingresos, asistentes, tasa_asistencia' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+
+entradas-por-periodo:
+  get:
+    tags: [Reportes]
+    summary: Entradas vendidas por día
+    security:
+      - bearerAuth: []
+    parameters:
+      - { in: query, name: desde, schema: { type: string, format: date }, example: '2026-11-01' }
+      - { in: query, name: hasta, schema: { type: string, format: date }, example: '2026-11-30' }
+    responses:
+      '200': { description: 'Lista de { fecha, entradas, ingresos }' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+ingresos-por-evento:
+  get:
+    tags: [Reportes]
+    summary: Ingresos por evento
+    security:
+      - bearerAuth: []
+    responses:
+      '200': { description: 'Lista de { id_evento, titulo, estado, entradas, ingresos }' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+
+ventas-por-tipo:
+  get:
+    tags: [Reportes]
+    summary: Ventas por tipo de entrada
+    security:
+      - bearerAuth: []
+    responses:
+      '200': { description: 'Lista de { id_evento, titulo, id_tipo_entrada, tipo, cupo, vendidas, ingresos }' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+
+asistencia:
+  get:
+    tags: [Reportes]
+    summary: Asistencia por evento
+    security:
+      - bearerAuth: []
+    responses:
+      '200': { description: 'Lista de { id_evento, titulo, fecha_inicio, vendidas, asistentes, tasa }' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }

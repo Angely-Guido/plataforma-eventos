@@ -24,6 +24,7 @@ tags:
   - name: Eventos
   - name: Tipos de entrada
   - name: Entradas
+  - name: Reportes
 
 components:
   securitySchemes:
@@ -194,3 +195,8 @@ paths:
   /entradas/mias:          { $ref: 'entradas.yaml#/mias' }
   /entradas/{id}/cancelar: { $ref: 'entradas.yaml#/cancelar' }
   /entradas/validar:       { $ref: 'entradas.yaml#/validar' }
+  /dashboard:                     { $ref: 'reportes.yaml#/dashboard' }
+  /reportes/entradas-por-periodo: { $ref: 'reportes.yaml#/entradas-por-periodo' }
+  /reportes/ingresos-por-evento:  { $ref: 'reportes.yaml#/ingresos-por-evento' }
+  /reportes/ventas-por-tipo:      { $ref: 'reportes.yaml#/ventas-por-tipo' }
+  /reportes/asistencia:           { $ref: 'reportes.yaml#/asistencia' }
