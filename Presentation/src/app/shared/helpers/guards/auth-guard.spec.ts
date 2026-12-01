@@ -16,6 +16,7 @@ describe('authGuard', () => {
           useValue: {
             usuario: signal(idRol === null ? null : { id_rol: idRol }),
             estaAutenticado: () => idRol !== null,
+            puedeRenovar: () => false,
           },
         },
       ],
