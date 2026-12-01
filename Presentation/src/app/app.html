@@ -1,13 +1,15 @@
 <div class="flex h-dvh flex-col">
     @if (srvAuth.usuario(); as usuario) {
-    <mat-toolbar class="gap-2">
-        <button matIconButton type="button" aria-label="Abrir o cerrar menú" (click)="menu.toggle()">
+    <mat-toolbar class="gap-2 [--mat-toolbar-container-background-color:var(--color-imperial)] [--mat-toolbar-container-text-color:white]">
+        <button matIconButton type="button" aria-label="Abrir o cerrar menú" class="[--mat-icon-button-icon-color:white]" (click)="menu.toggle()">
             <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
         </button>
-        <span class="truncate">Plataforma de eventos</span>
+        <a routerLink="/home" class="flex items-center">
+            <img src="img/logo.png" alt="EntráYa, ir al inicio" class="h-12 w-auto" />
+        </a>
         <span class="flex-1"></span>
         <span class="hidden text-sm sm:inline">{{ usuario.nombre }} ({{ usuario.rol }})</span>
-        <button matIconButton type="button" aria-label="Cerrar sesión" title="Cerrar sesión"
+        <button matIconButton type="button" aria-label="Cerrar sesión" title="Cerrar sesión" class="[--mat-icon-button-icon-color:white]"
             (click)="menu.close(); srvAuth.cerrarSesion()">
             <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
         </button>
