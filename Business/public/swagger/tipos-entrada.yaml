@@ -1,0 +1,109 @@
+# Rutas de tipos de entrada. Se conectan desde openapi.yaml con $ref.
+
+tipos-de-evento:
+  parameters:
+    - { name: id, in: path, required: true, description: Id del evento, schema: { type: integer, example: 1 } }
+  get:
+    tags: [Tipos de entrada]
+    summary: Listar los tipos de entrada de un evento
+    description: |
+      Misma visibilidad que el evento: si está publicado, lo ve cualquier usuario con sesión;
+      si no, solo su organizador (los demás reciben 404).
+      Cada tipo incluye cuántas entradas se **vendieron** y cuántas quedan **disponibles**.
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Lista de tipos, ordenada por precio
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data:
+                  type: array
+                  items: { $ref: 'openapi.yaml#/components/schemas/TipoEntrada' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+  post:
+    tags: [Tipos de entrada]
+    summary: Crear tipo de entrada (Organizador dueño)
+    description: |
+      - El nombre no se puede repetir dentro del mismo evento (409).
+      - La suma de cupos no puede superar la capacidad del lugar (409).
+      - No se puede si el evento está cancelado o ya finalizó (409).
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/TipoEntradaEntrada' }
+    responses:
+      '201':
+        description: Tipo de entrada creado
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/TipoEntrada' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+tipo-entrada:
+  parameters:
+    - { name: id, in: path, required: true, description: Id del tipo de entrada, schema: { type: integer, example: 1 } }
+  put:
+    tags: [Tipos de entrada]
+    summary: Editar tipo de entrada (Organizador dueño)
+    description: |
+      Mismas reglas que al crear, y además el cupo no puede quedar
+      por debajo de las entradas ya vendidas (409).
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/TipoEntradaEntrada' }
+    responses:
+      '200':
+        description: Tipo de entrada actualizado
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/TipoEntrada' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+  delete:
+    tags: [Tipos de entrada]
+    summary: Borrar tipo de entrada (Organizador dueño)
+    description: Solo si no tiene ninguna entrada, ni siquiera cancelada (409).
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Tipo de entrada borrado
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { type: object, nullable: true, example: null }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
