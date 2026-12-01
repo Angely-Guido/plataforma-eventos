@@ -15,8 +15,10 @@ info:
     organizador1@example.com, ayudante1@example.com, cliente1@example.com.
 
 servers:
+  - url: /api
+    description: Nube
   - url: http://localhost:9090/api
-    description: Local (Docker)
+    description: Local
 
 tags:
   - name: Autenticación

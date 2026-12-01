@@ -1,0 +1,10 @@
+entraya-ucr.canadacentral.cloudapp.azure.com {
+    encode gzip
+    @business path /api/* /swagger /swagger/* /banners/*
+    handle @business {
+        reverse_proxy business:80
+    }
+    handle {
+        reverse_proxy web:80
+    }
+}

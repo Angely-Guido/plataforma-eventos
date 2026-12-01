@@ -1,0 +1,33 @@
+services:
+  db:
+    ports: !reset []
+    restart: unless-stopped
+  data:
+    ports: !reset []
+    restart: unless-stopped
+  business:
+    ports: !reset []
+    restart: unless-stopped
+  web:
+    ports: !reset []
+    restart: unless-stopped
+    build:
+      args:
+        API_URL: https://entraya-ucr.canadacentral.cloudapp.azure.com/api
+  caddy:
+    image: caddy:2
+    container_name: eventos_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - business
+volumes:
+  caddy_data:
+  caddy_config:
