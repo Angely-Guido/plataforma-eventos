@@ -15,7 +15,7 @@
     }
 
     <mat-sidenav-container class="flex-1">
-        <mat-sidenav #menu mode="over" class="w-60">
+        <mat-sidenav #menu mode="over" class="w-64!">
             <mat-nav-list>
                 @for (opcion of opciones(); track opcion.ruta) {
                 <a mat-list-item [routerLink]="opcion.ruta" routerLinkActive #activo="routerLinkActive"
