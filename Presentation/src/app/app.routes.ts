@@ -1,7 +1,10 @@
 import { Routes } from '@angular/router';
 
+import { authGuard } from './shared/helpers/guards/auth-guard';
+import { Roles } from './shared/models/roles';
+
 export const routes: Routes = [
-    { path: '', redirectTo: 'login', pathMatch: 'full' },
+    { path: '', redirectTo: 'home', pathMatch: 'full' },
     {
         path: 'login',
         loadComponent: () =>
@@ -9,7 +12,19 @@ export const routes: Routes = [
     },
     {
         path: 'home',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Administrador, Roles.Organizador, Roles.Ayudante, Roles.Cliente] },
         loadComponent: () =>
             import('./components/home-component/home-component').then((m) => m.HomeComponent),
+    },
+    {
+        path: 'error403',
+        loadComponent: () =>
+            import('./components/error403-component/error403-component').then((m) => m.Error403Component),
+    },
+    {
+        path: '**',
+        loadComponent: () =>
+            import('./components/error404-component/error404-component').then((m) => m.Error404Component),
     },
 ];
