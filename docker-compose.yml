@@ -40,6 +40,16 @@ services:
     depends_on:
       - data
 
+  web:
+    container_name: eventos_web
+    build:
+      context: ./Presentation
+      dockerfile: Dockerfile
+    ports:
+      - 4200:80
+    depends_on:
+      - business
+
 secrets:
   db_password:
     file: ./db_password.txt

@@ -30,6 +30,7 @@
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
+        <button matButton type="button" (click)="irARegistro()">Crear cuenta</button>
         <button matButton="filled" type="submit" [disabled]="frmLogin().invalid() || enviando()">
             Entrar
         </button>

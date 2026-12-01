@@ -1,11 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 
 import { AuthService } from '../../shared/services/auth-service';
 
 @Component({
-  imports: [MatButtonModule, MatCardModule],
+  imports: [MatCardModule],
   selector: 'app-home-component',
   styleUrl: './home-component.css',
   templateUrl: './home-component.html',

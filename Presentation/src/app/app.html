@@ -1,1 +1,34 @@
-<router-outlet />
+<div class="flex h-dvh flex-col">
+    @if (srvAuth.usuario(); as usuario) {
+    <mat-toolbar class="gap-2">
+        <button matIconButton type="button" aria-label="Abrir o cerrar menú" (click)="menu.toggle()">
+            <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
+        </button>
+        <span class="truncate">Plataforma de eventos</span>
+        <span class="flex-1"></span>
+        <span class="hidden text-sm sm:inline">{{ usuario.nombre }} ({{ usuario.rol }})</span>
+        <button matIconButton type="button" aria-label="Cerrar sesión" title="Cerrar sesión"
+            (click)="menu.close(); srvAuth.cerrarSesion()">
+            <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+        </button>
+    </mat-toolbar>
+    }
+
+    <mat-sidenav-container class="flex-1">
+        <mat-sidenav #menu mode="over" class="w-60">
+            <mat-nav-list>
+                @for (opcion of opciones(); track opcion.ruta) {
+                <a mat-list-item [routerLink]="opcion.ruta" routerLinkActive #activo="routerLinkActive"
+                    [activated]="activo.isActive" (click)="menu.close()">
+                    <mat-icon matListItemIcon fontSet="material-symbols-outlined">{{ opcion.icono }}</mat-icon>
+                    <span matListItemTitle>{{ opcion.etiqueta }}</span>
+                </a>
+                }
+            </mat-nav-list>
+        </mat-sidenav>
+
+        <mat-sidenav-content>
+            <router-outlet />
+        </mat-sidenav-content>
+    </mat-sidenav-container>
+</div>
