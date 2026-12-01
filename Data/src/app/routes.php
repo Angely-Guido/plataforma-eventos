@@ -60,6 +60,7 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->delete('/{id:[0-9]+}', Evento::class . ':eliminar');
         $endpoint->get('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':listar');
         $endpoint->post('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':crear');
+        $endpoint->patch('/{id:[0-9]+}/banner', Evento::class . ':guardarBanner');
     });
 
     $api->group('/tipos-entrada', function (RouteCollectorProxy $endpoint) {

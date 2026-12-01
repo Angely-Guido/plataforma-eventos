@@ -191,6 +191,24 @@ final class Evento {
         return $this->json($response, ['ok' => true, 'data' => null], 200);
     }
 
+    
+    public function guardarBanner(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+
+        $evento = EventoModel::find((int) $args['id']);
+        if ($evento === null) {
+            return $this->json($response, ['ok' => false, 'error' => 'Evento no encontrado.'], 404);
+        }
+
+        $datos = (array) $request->getParsedBody();
+        $evento->imagen_banner = (string) ($datos['imagen_banner'] ?? '');
+        $evento->save();
+
+        $guardado = $this->consultaBase()->where('evento.id_evento', $evento->id_evento)->first();
+
+        return $this->json($response, ['ok' => true, 'data' => $guardado->toArray()], 200);
+    }
+
     private function consultaBase() {
         return EventoModel::query()
             ->select([
