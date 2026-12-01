@@ -1,0 +1,33 @@
+<section class="mx-auto max-w-[1150px] px-4 pt-6 pb-14" aria-labelledby="titulo-dashboard">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 id="titulo-dashboard" class="m-0 text-[32px] font-medium text-imperial">Dashboard</h1>
+        <a matButton="filled" routerLink="/reportes">
+            <mat-icon fontSet="material-symbols-outlined">bar_chart</mat-icon>
+            Ver reportes
+        </a>
+    </div>
+
+    @if (cargando()) {
+    <p aria-live="polite" class="text-secundario">Cargando indicadores…</p>
+    } @else if (mensajeError()) {
+    <p class="rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+    } @else {
+    <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        @for (indicador of indicadores(); track indicador.etiqueta) {
+        <li>
+            <mat-card appearance="outlined" class="h-full">
+                <div class="flex items-center gap-4 p-5">
+                    <div class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-orquidea/45">
+                        <mat-icon fontSet="material-symbols-outlined" class="text-amatista!" aria-hidden="true">{{ indicador.icono }}</mat-icon>
+                    </div>
+                    <div>
+                        <p class="m-0 text-sm text-secundario">{{ indicador.etiqueta }}</p>
+                        <p class="m-0 text-3xl font-medium text-imperial">{{ indicador.valor }}</p>
+                    </div>
+                </div>
+            </mat-card>
+        </li>
+        }
+    </ul>
+    }
+</section>

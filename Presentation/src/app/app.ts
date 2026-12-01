@@ -45,7 +45,20 @@ const OPCIONES: OpcionMenu[] = [
     etiqueta: 'Ayudantes', 
     icono: 'group', 
     ruta: '/ayudantes', 
-    roles: [Roles.Organizador] },
+    roles: [Roles.Organizador] 
+  },
+  {
+    etiqueta: 'Dashboard',
+    icono: 'dashboard',
+    ruta: '/dashboard',
+    roles: [Roles.Administrador, Roles.Organizador],
+  },
+  {
+    etiqueta: 'Reportes',
+    icono: 'bar_chart',
+    ruta: '/reportes',
+    roles: [Roles.Administrador, Roles.Organizador],
+  },
 ];
 
 @Component({

@@ -60,6 +60,21 @@ export const routes: Routes = [
     },
 
     {
+        path: 'dashboard',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Administrador, Roles.Organizador] },
+        loadComponent: () =>
+            import('./components/dashboard-component/dashboard-component').then((m) => m.DashboardComponent),
+    },
+
+    {
+        path: 'reportes',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Administrador, Roles.Organizador] },
+        loadComponent: () =>
+            import('./components/reportes-component/reportes-component').then((m) => m.ReportesComponent),
+    },
+    {
         path: 'error403',
         loadComponent: () =>
             import('./components/error403-component/error403-component').then((m) => m.Error403Component),
