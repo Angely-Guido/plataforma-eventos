@@ -1,0 +1,82 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold">{{ titulo }}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <form id="frmUsuario" [formRoot]="frmUsuario" class="grid gap-1 py-2">
+
+        <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput type="text" autocomplete="off" [formField]="frmUsuario.nombre" />
+            @if (frmUsuario.nombre().touched() && frmUsuario.nombre().invalid()) {
+            @for (error of frmUsuario.nombre().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Apellidos</mat-label>
+            <input matInput type="text" autocomplete="off" [formField]="frmUsuario.apellidos" />
+            @if (frmUsuario.apellidos().touched() && frmUsuario.apellidos().invalid()) {
+            @for (error of frmUsuario.apellidos().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Correo</mat-label>
+            <input matInput type="email" autocomplete="off" [formField]="frmUsuario.correo" />
+            @if (frmUsuario.correo().touched() && frmUsuario.correo().invalid()) {
+            @for (error of frmUsuario.correo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        @if (esEdicion) {
+        <p class="m-0 text-sm text-secundario">Rol: <b class="font-medium text-imperial">{{ rolActual }}</b>. El rol no se puede cambiar.</p>
+        } @else {
+        <mat-form-field appearance="outline">
+            <mat-label>Rol</mat-label>
+            <select matNativeControl [formField]="frmUsuario.id_rol">
+                <option value="" disabled>Elige un rol</option>
+                <option value="2">Organizador</option>
+                <option value="3">Ayudante</option>
+            </select>
+            <mat-hint>Los clientes se registran solos.</mat-hint>
+            @if (frmUsuario.id_rol().touched() && frmUsuario.id_rol().invalid()) {
+            @for (error of frmUsuario.id_rol().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Contraseña</mat-label>
+            <input matInput [type]="verContrasena() ? 'text' : 'password'" autocomplete="new-password"
+                [formField]="frmUsuario.contrasena" />
+            <button matIconButton matSuffix type="button" (click)="verContrasena.set(!verContrasena())"
+                [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                [attr.aria-pressed]="verContrasena()">
+                <mat-icon fontSet="material-symbols-outlined">{{ verContrasena() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-hint>8 a 64 caracteres, con mayúscula, minúscula y número.</mat-hint>
+            @if (frmUsuario.contrasena().touched() && frmUsuario.contrasena().invalid()) {
+            @for (error of frmUsuario.contrasena().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+        }
+
+        @if (mensajeError()) {
+        <p class="m-0 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+        }
+    </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button matButton type="button" [mat-dialog-close]="false" [disabled]="enviando()">Cancelar</button>
+    <button matButton="filled" type="submit" form="frmUsuario" [disabled]="frmUsuario().invalid() || enviando()">
+        {{ enviando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+</mat-dialog-actions>

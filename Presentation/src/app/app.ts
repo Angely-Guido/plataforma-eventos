@@ -59,6 +59,12 @@ const OPCIONES: OpcionMenu[] = [
     ruta: '/reportes',
     roles: [Roles.Administrador, Roles.Organizador],
   },
+  {
+    etiqueta: 'Usuarios',
+    icono: 'manage_accounts',
+    ruta: '/usuarios',
+    roles: [Roles.Administrador],
+  },
 ];
 
 @Component({

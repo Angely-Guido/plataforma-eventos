@@ -1,0 +1,85 @@
+<section class="mx-auto max-w-[1150px] px-4 pt-6 pb-14" aria-labelledby="titulo-usuarios">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 id="titulo-usuarios" class="m-0 text-[32px] font-medium text-imperial">Usuarios</h1>
+            <p class="m-0 mt-2 text-secundario">Cuentas del sistema. Los clientes se registran solos.</p>
+        </div>
+        <button matButton="filled" type="button" (click)="abrirFormulario()" class="w-full sm:w-auto">
+            <mat-icon fontSet="material-symbols-outlined">person_add</mat-icon> Nuevo usuario
+        </button>
+    </div>
+
+    @if (mensaje()) {
+    <p class="mb-4 rounded-xl bg-[#E3F1E4] p-3 font-medium text-[#1B5E20]" role="status">{{ mensaje() }}</p>
+    }
+    @if (mensajeError()) {
+    <p class="mb-4 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+    }
+
+    @if (pendiente(); as p) {
+    <div class="mb-4 rounded-xl border border-lavanda bg-white p-4" role="alertdialog" aria-labelledby="titulo-desactivar">
+        <p id="titulo-desactivar" class="m-0 font-medium text-imperial">¿Desactivar la cuenta de {{ p.nombre }} {{ p.apellidos }}?</p>
+        <p class="m-0 mt-1 text-sm text-secundario">Ya no podrá iniciar sesión. Los datos se conservan y se puede volver a activar.</p>
+        <div class="mt-3 flex flex-wrap justify-end gap-2">
+            <button matButton type="button" (click)="pendiente.set(null)" [disabled]="procesando()">Volver</button>
+            <button matButton="filled" type="button" class="bg-error!" (click)="confirmarDesactivar()" [disabled]="procesando()">
+                {{ procesando() ? 'Desactivando…' : 'Sí, desactivar' }}
+            </button>
+        </div>
+    </div>
+    }
+
+    @if (cargando() && usuarios().length === 0) {
+    <p aria-live="polite" class="text-secundario">Cargando usuarios…</p>
+    } @else if (usuarios().length === 0) {
+    <p class="text-secundario">No hay usuarios para mostrar.</p>
+    } @else {
+    <div class="overflow-x-auto rounded-xl border border-lavanda/40 bg-white">
+        <table class="w-full min-w-[640px] border-collapse text-sm">
+            <caption class="sr-only">Usuarios del sistema</caption>
+            <thead>
+                <tr class="border-b border-lavanda/60 text-left text-secundario">
+                    <th scope="col" class="h-14 px-4 font-medium">Nombre</th>
+                    <th scope="col" class="h-14 px-4 font-medium">Correo</th>
+                    <th scope="col" class="h-14 px-4 font-medium">Rol</th>
+                    <th scope="col" class="h-14 px-4 font-medium">Estado</th>
+                    <th scope="col" class="h-14 px-4 text-right font-medium">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (u of usuarios(); track u.id_usuario) {
+                <tr class="border-b border-lavanda/30 last:border-b-0 hover:bg-orquidea/10">
+                    <td class="px-4 py-2 font-medium text-imperial">{{ u.nombre }} {{ u.apellidos }}</td>
+                    <td class="px-4 py-2">{{ u.correo }}</td>
+                    <td class="px-4 py-2">{{ u.rol }}</td>
+                    <td class="px-4 py-2">
+                        @if (u.activo) {
+                        <span class="inline-block rounded-full bg-[#E3F1E4] px-3 py-1 text-xs font-medium text-[#1B5E20]">Activo</span>
+                        } @else {
+                        <span class="inline-block rounded-full bg-[#E6E1E5] px-3 py-1 text-xs font-medium text-[#49454F]">Inactivo</span>
+                        }
+                    </td>
+                    <td class="px-4 py-2">
+                        <div class="flex justify-end gap-0.5">
+                            <button matIconButton type="button" (click)="abrirFormulario(u)" matTooltip="Editar"
+                                aria-label="Editar {{ u.nombre }} {{ u.apellidos }}">
+                                <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                            </button>
+                            <span [matTooltip]="esYo(u) ? 'No puedes desactivar tu propia cuenta' : (u.activo ? 'Desactivar' : 'Activar')">
+                                <button matIconButton type="button" (click)="alternar(u)"
+                                    [disabled]="esYo(u) || procesando()"
+                                    [attr.aria-label]="(u.activo ? 'Desactivar a ' : 'Activar a ') + u.nombre + ' ' + u.apellidos">
+                                    <mat-icon fontSet="material-symbols-outlined">{{ u.activo ? 'block' : 'check_circle' }}</mat-icon>
+                                </button>
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        <mat-paginator [length]="total()" [pageIndex]="pagina() - 1" [pageSize]="limite()"
+            [pageSizeOptions]="[5, 10, 25]" (page)="cambiarPagina($event)" aria-label="Paginación de usuarios" />
+    </div>
+    }
+</section>

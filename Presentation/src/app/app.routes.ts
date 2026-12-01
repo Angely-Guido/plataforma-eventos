@@ -82,6 +82,13 @@ export const routes: Routes = [
             import('./components/reportes-component/reportes-component').then((m) => m.ReportesComponent),
     },
     {
+        path: 'usuarios',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Administrador] },
+        loadComponent: () =>
+            import('./components/usuarios-component/usuarios-component').then((m) => m.UsuariosComponent),
+    },
+    {
         path: 'error403',
         loadComponent: () =>
             import('./components/error403-component/error403-component').then((m) => m.Error403Component),
