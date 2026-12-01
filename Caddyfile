@@ -1,4 +1,4 @@
-entraya-ucr.canadacentral.cloudapp.azure.com {
+entraya-ucr.chilecentral.cloudapp.azure.com {
     encode gzip
     @business path /api/* /swagger /swagger/* /banners/*
     handle @business {
