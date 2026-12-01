@@ -53,5 +53,7 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->get('/{id:[0-9]+}', Evento::class . ':obtener');
         $endpoint->get('/organizador/{id:[0-9]+}', Evento::class . ':delOrganizador');
         $endpoint->get('/ayudante/{id:[0-9]+}', Evento::class . ':delAyudante');
+        $endpoint->post('', Evento::class . ':crear');
+        $endpoint->put('/{id:[0-9]+}', Evento::class . ':actualizar');
     });
 });

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\controllers;
 
 use App\Models\Evento as EventoModel;
+use App\Models\Lugar;
+use App\Models\TipoEntrada;
+use Illuminate\Database\QueryException;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -71,6 +74,43 @@ final class Evento {
         return $this->json($response, ['ok' => true, 'data' => $this->paginar($query, $request->getQueryParams())], 200);
     }
 
+    public function crear(Request $request, Response $response): Response {
+        $this->container->get('eloquent');
+        $datos = (array) $request->getParsedBody();
+
+        $evento = new EventoModel($this->campos($datos));
+        $evento->id_organizador = (int) ($datos['id_organizador'] ?? 0);
+        $evento->estado = 'borrador';
+
+        return $this->guardar($response, $evento, 201);
+    }
+
+    public function actualizar(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+
+        $evento = EventoModel::find((int) $args['id']);
+        if ($evento === null) {
+            return $this->json($response, ['ok' => false, 'error' => 'Evento no encontrado.'], 404);
+        }
+        if ($evento->estado === 'cancelado') {
+            return $this->json($response, ['ok' => false, 'error' => 'No se puede editar un evento cancelado.'], 409);
+        }
+        if (strtotime((string) $evento->fecha_fin) < time()) {
+            return $this->json($response, ['ok' => false, 'error' => 'No se puede editar un evento finalizado.'], 409);
+        }
+
+        $evento->fill($this->campos((array) $request->getParsedBody()));
+
+        $capacidad = Lugar::query()->where('id_lugar', $evento->id_lugar)->value('capacidad');
+        $cupos = (int) TipoEntrada::query()->where('id_evento', $evento->id_evento)->sum('cupo');
+        if ($capacidad !== null && $cupos > $capacidad) {
+            return $this->json($response, ['ok' => false,
+                'error' => "La suma de cupos ($cupos) supera la capacidad del lugar ($capacidad)."], 409);
+        }
+
+        return $this->guardar($response, $evento, 200);
+    }
+
     private function consultaBase() {
         return EventoModel::query()
             ->select([
@@ -100,8 +140,39 @@ final class Evento {
         return ['items' => $items, 'total' => $total, 'pagina' => $pagina, 'limite' => $limite];
     }
 
-    private function json(Response $response, array $payload, int $status): Response
-    {
+    private function campos(array $datos): array {
+        $descripcion = trim((string) ($datos['descripcion'] ?? ''));
+
+        return [
+            'titulo'       => trim((string) ($datos['titulo'] ?? '')),
+            'descripcion'  => $descripcion === '' ? null : $descripcion,
+            'fecha_inicio' => (string) ($datos['fecha_inicio'] ?? ''),
+            'fecha_fin'    => (string) ($datos['fecha_fin'] ?? ''),
+            'id_categoria' => (int) ($datos['id_categoria'] ?? 0),
+            'id_lugar'     => (int) ($datos['id_lugar'] ?? 0),
+        ];
+    }
+
+    private function guardar(Response $response, EventoModel $evento, int $status): Response {
+        try {
+            $evento->save();
+        } catch (QueryException $e) {
+            $codigo = (int) ($e->errorInfo[1] ?? 0);
+            if ($codigo === 1452) {
+                return $this->json($response, ['ok' => false, 'error' => 'La categoría o el lugar no existen.'], 422);
+            }
+            if ($codigo === 3819) {
+                return $this->json($response, ['ok' => false, 'error' => 'La fecha de fin debe ser posterior a la de inicio.'], 422);
+            }
+            throw $e;
+        }
+
+        $guardado = $this->consultaBase()->where('evento.id_evento', $evento->id_evento)->first();
+
+        return $this->json($response, ['ok' => true, 'data' => $guardado->toArray()], $status);
+    }
+
+    private function json(Response $response, array $payload, int $status): Response {
         $response->getBody()->write(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 
         return $response->withHeader('Content-Type', 'application/json; charset=utf-8')->withStatus($status);
