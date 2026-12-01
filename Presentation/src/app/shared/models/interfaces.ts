@@ -37,3 +37,24 @@ export interface TokenDatos {
     rol: string;
     exp: number;
 }
+
+export interface Pagina<T> {
+    items: T[];
+    total: number;
+    pagina: number;
+    limite: number;
+}
+
+export interface EventoOpcion {
+    id_evento: number;
+    titulo: string;
+    fecha_inicio: string;
+    estado: string;
+}
+
+export interface Ayudante {
+    id_usuario: number;
+    nombre: string;
+    apellidos: string;
+    correo: string;
+}

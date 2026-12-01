@@ -28,6 +28,7 @@ tags:
     description: Gestión de cuentas (solo Administrador)
   - name: Categorías
   - name: Lugares
+  - name: Reportes
 
 components:
   securitySchemes:
@@ -269,3 +270,8 @@ paths:
   /categorias/{id}:  { $ref: 'categorias.yaml#/item' }
   /lugares:          { $ref: 'lugares.yaml#/lista' }
   /lugares/{id}:     { $ref: 'lugares.yaml#/item' }
+  /dashboard:                     { $ref: 'reportes.yaml#/dashboard' }
+  /reportes/entradas-por-periodo: { $ref: 'reportes.yaml#/entradas-por-periodo' }
+  /reportes/ingresos-por-evento:  { $ref: 'reportes.yaml#/ingresos-por-evento' }
+  /reportes/ventas-por-tipo:      { $ref: 'reportes.yaml#/ventas-por-tipo' }
+  /reportes/asistencia:           { $ref: 'reportes.yaml#/asistencia' }

@@ -80,4 +80,13 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->patch('/{id:[0-9]+}/cancelar', Entrada::class . ':cancelar');
         $endpoint->post('/validar', Entrada::class . ':validar');
     });
+
+    $api->get('/dashboard', Reporte::class . ':dashboard');
+
+    $api->group('/reportes', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('/entradas-por-periodo', Reporte::class . ':entradasPorPeriodo');
+        $endpoint->get('/ingresos-por-evento', Reporte::class . ':ingresosPorEvento');
+        $endpoint->get('/ventas-por-tipo', Reporte::class . ':ventasPorTipo');
+        $endpoint->get('/asistencia', Reporte::class . ':asistencia');
+    });
 });

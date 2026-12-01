@@ -29,6 +29,11 @@ const OPCIONES: OpcionMenu[] = [
     ruta: '/catalogo',
     roles: [Roles.Administrador, Roles.Organizador, Roles.Ayudante, Roles.Cliente],
   },
+  { 
+    etiqueta: 'Ayudantes', 
+    icono: 'group', 
+    ruta: '/ayudantes', 
+    roles: [Roles.Organizador] },
 ];
 
 @Component({

@@ -32,6 +32,14 @@ export const routes: Routes = [
     },
 
     {
+        path: 'ayudantes',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Organizador] },
+        loadComponent: () =>
+            import('./components/ayudantes-component/ayudantes-component').then((m) => m.AyudantesComponent),
+    },
+
+    {
         path: 'error403',
         loadComponent: () =>
             import('./components/error403-component/error403-component').then((m) => m.Error403Component),

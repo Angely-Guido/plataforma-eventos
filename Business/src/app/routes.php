@@ -97,4 +97,15 @@ $app->group('/api', function (RouteCollectorProxy $api) {
 
     $api->get('/mis-eventos', Evento::class . ':misEventos')
         ->add(new RolMiddleware(['Organizador', 'Ayudante']));
+
+    $reportes = new RolMiddleware(['Administrador', 'Organizador']);
+
+    $api->get('/dashboard', Reporte::class . ':dashboard')->add($reportes);
+
+    $api->group('/reportes', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('/entradas-por-periodo', Reporte::class . ':entradasPorPeriodo');
+        $endpoint->get('/ingresos-por-evento', Reporte::class . ':ingresosPorEvento');
+        $endpoint->get('/ventas-por-tipo', Reporte::class . ':ventasPorTipo');
+        $endpoint->get('/asistencia', Reporte::class . ':asistencia');
+    })->add($reportes);
 });
