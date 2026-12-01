@@ -7,3 +7,9 @@ export interface TipoEntradaModel {
     vendidas: number;
     disponibles: number;
 }
+
+export interface TipoEntradaInput {
+    nombre: string;
+    precio: number;
+    cupo: number;
+}
