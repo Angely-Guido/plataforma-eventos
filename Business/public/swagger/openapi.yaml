@@ -102,6 +102,24 @@ components:
         pagina: { type: integer, example: 1 }
         limite: { type: integer, example: 10 }
 
+    TipoEntrada:
+      type: object
+      properties:
+        id_tipo_entrada: { type: integer, example: 1 }
+        id_evento: { type: integer, example: 1 }
+        nombre: { type: string, example: General }
+        precio: { type: string, description: 'Viene como texto con 2 decimales', example: '15000.00' }
+        cupo: { type: integer, example: 200 }
+        vendidas: { type: integer, description: Solo entradas confirmadas, example: 12 }
+        disponibles: { type: integer, description: 'cupo - vendidas', example: 188 }
+    TipoEntradaEntrada:
+      type: object
+      required: [nombre, precio, cupo]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 50, example: General }
+        precio: { type: number, minimum: 0, description: 'Número, no texto. 0 = gratis', example: 15000 }
+        cupo: { type: integer, minimum: 0, example: 200 }
+
   responses:
     NoAutenticado:
       description: Token inválido o ausente
@@ -140,3 +158,5 @@ paths:
   /eventos/{id}/cancelar:   { $ref: 'eventos.yaml#/cancelar' }
   /eventos/{id}/banner:     { $ref: 'eventos.yaml#/banner' }
   /mis-eventos:             { $ref: 'eventos.yaml#/mis-eventos' }
+  /eventos/{id}/tipos-entrada: { $ref: 'tipos-entrada.yaml#/tipos-de-evento' }
+  /tipos-entrada/{id}:         { $ref: 'tipos-entrada.yaml#/tipo-entrada' }
