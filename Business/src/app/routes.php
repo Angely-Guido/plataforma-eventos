@@ -34,4 +34,22 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->put('/{id:[0-9]+}', Usuario::class . ':actualizar');
         $endpoint->patch('/{id:[0-9]+}/estado', Usuario::class . ':cambiarEstado');
     })->add(new RolMiddleware(['Administrador']));
+
+    $api->group('/categorias', function (RouteCollectorProxy $endpoint) {
+        $admin = new RolMiddleware(['Administrador']);
+
+        $endpoint->get('', Categoria::class . ':listar');
+        $endpoint->post('', Categoria::class . ':crear')->add($admin);
+        $endpoint->put('/{id:[0-9]+}', Categoria::class . ':actualizar')->add($admin);
+        $endpoint->delete('/{id:[0-9]+}', Categoria::class . ':eliminar')->add($admin);
+    });
+
+    $api->group('/lugares', function (RouteCollectorProxy $endpoint) {
+        $admin = new RolMiddleware(['Administrador']);
+
+        $endpoint->get('', Lugar::class . ':listar');
+        $endpoint->post('', Lugar::class . ':crear')->add($admin);
+        $endpoint->put('/{id:[0-9]+}', Lugar::class . ':actualizar')->add($admin);
+        $endpoint->delete('/{id:[0-9]+}', Lugar::class . ':eliminar')->add($admin);
+    });
 });
