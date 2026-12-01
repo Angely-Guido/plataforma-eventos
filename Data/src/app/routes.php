@@ -67,4 +67,10 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->put('/{id:[0-9]+}', TipoEntrada::class . ':actualizar');
         $endpoint->delete('/{id:[0-9]+}', TipoEntrada::class . ':eliminar');
     });
+
+    $api->group('/entradas', function (RouteCollectorProxy $endpoint) {
+        $endpoint->post('', Entrada::class . ':comprar');
+        $endpoint->get('/cliente/{id:[0-9]+}', Entrada::class . ':delCliente');
+        $endpoint->patch('/{id:[0-9]+}/cancelar', Entrada::class . ':cancelar');
+    });
 });
