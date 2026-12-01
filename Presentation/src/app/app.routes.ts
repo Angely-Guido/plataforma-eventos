@@ -89,6 +89,13 @@ export const routes: Routes = [
             import('./components/usuarios-component/usuarios-component').then((m) => m.UsuariosComponent),
     },
     {
+        path: 'categorias',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Administrador] },
+        loadComponent: () =>
+            import('./components/categorias-component/categorias-component').then((m) => m.CategoriasComponent),
+    },
+    {
         path: 'error403',
         loadComponent: () =>
             import('./components/error403-component/error403-component').then((m) => m.Error403Component),

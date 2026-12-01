@@ -1,0 +1,37 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold">{{ titulo }}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <form id="frmCategoria" [formRoot]="frmCategoria" class="grid gap-1 py-2">
+
+        <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput type="text" autocomplete="off" [formField]="frmCategoria.nombre" />
+            @if (frmCategoria.nombre().touched() && frmCategoria.nombre().invalid()) {
+            @for (error of frmCategoria.nombre().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Descripción</mat-label>
+            <textarea matInput rows="3" [formField]="frmCategoria.descripcion"></textarea>
+            <mat-hint>Opcional, hasta 255 caracteres.</mat-hint>
+            @if (frmCategoria.descripcion().touched() && frmCategoria.descripcion().invalid()) {
+            @for (error of frmCategoria.descripcion().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        @if (mensajeError()) {
+        <p class="m-0 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+        }
+    </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button matButton type="button" [mat-dialog-close]="false" [disabled]="enviando()">Cancelar</button>
+    <button matButton="filled" type="submit" form="frmCategoria" [disabled]="frmCategoria().invalid() || enviando()">
+        {{ enviando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+</mat-dialog-actions>
