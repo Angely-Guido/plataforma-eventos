@@ -16,12 +16,18 @@ interface RespuestaEventos {
     };
 }
 
+interface RespuestaEvento {
+    ok: boolean;
+    data: EventoModel;
+}
+
 const _SERVIDOR = environment.servidor;
 
 @Service()
 export class EventoService {
     http = inject(HttpClient);
     private readonly parametros = signal<ParametroEvento | null>(null);
+    private readonly eventoId = signal<number | null>(null);
 
     readonly eventos = httpResource<RespuestaEventos>(() => {
         const parametros = this.parametros();
@@ -33,6 +39,15 @@ export class EventoService {
             params: parametros,
         };
     });
+
+    readonly eventoPorId = httpResource<RespuestaEvento>(() => {
+        const id = this.eventoId();
+        return id === null ? undefined : `${_SERVIDOR}/eventos/${id}`;
+    });
+
+    public buscarPorId(id: number): void {
+        this.eventoId.set(id);
+    }
 
     public filtrar(parametros: ParametroEvento): void {
         this.parametros.set(parametros);

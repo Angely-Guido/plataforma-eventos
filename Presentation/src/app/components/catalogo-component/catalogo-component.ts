@@ -30,8 +30,8 @@ export class CatalogoComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      const respuesta = this.srvEventos.eventos.value();
-      if (respuesta !== undefined) {
+      if (this.srvEventos.eventos.hasValue()) {
+        const respuesta = this.srvEventos.eventos.value();
         this.eventos.set(respuesta.data.items);
         this.total.set(respuesta.data.total);
       }

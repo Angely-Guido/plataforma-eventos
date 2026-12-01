@@ -30,7 +30,13 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./components/catalogo-component/catalogo-component').then((m) => m.CatalogoComponent),
     },
-
+        {
+        path: 'eventos/:id',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Administrador, Roles.Organizador, Roles.Ayudante, Roles.Cliente] },
+        loadComponent: () =>
+            import('./components/evento-detalle-component/evento-detalle-component').then((m) => m.EventoDetalleComponent),
+    },
     {
         path: 'ayudantes',
         canActivate: [authGuard],
