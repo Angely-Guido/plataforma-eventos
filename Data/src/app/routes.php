@@ -58,5 +58,13 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->patch('/{id:[0-9]+}/publicar', Evento::class . ':publicar');
         $endpoint->patch('/{id:[0-9]+}/cancelar', Evento::class . ':cancelar');
         $endpoint->delete('/{id:[0-9]+}', Evento::class . ':eliminar');
+        $endpoint->get('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':listar');
+        $endpoint->post('/{id:[0-9]+}/tipos-entrada', TipoEntrada::class . ':crear');
+    });
+
+    $api->group('/tipos-entrada', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('/{id:[0-9]+}', TipoEntrada::class . ':obtener');
+        $endpoint->put('/{id:[0-9]+}', TipoEntrada::class . ':actualizar');
+        $endpoint->delete('/{id:[0-9]+}', TipoEntrada::class . ':eliminar');
     });
 });
