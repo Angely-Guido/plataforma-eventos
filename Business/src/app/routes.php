@@ -75,6 +75,12 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->delete('/{id:[0-9]+}', TipoEntrada::class . ':eliminar');
     })->add(new RolMiddleware(['Organizador']));
 
+    $api->group('/entradas', function (RouteCollectorProxy $endpoint) {
+        $endpoint->post('', Entrada::class . ':comprar');
+        $endpoint->get('/mias', Entrada::class . ':mias');
+        $endpoint->patch('/{id:[0-9]+}/cancelar', Entrada::class . ':cancelar');
+    })->add(new RolMiddleware(['Cliente']));
+
     $api->get('/mis-eventos', Evento::class . ':misEventos')
         ->add(new RolMiddleware(['Organizador', 'Ayudante']));
 });

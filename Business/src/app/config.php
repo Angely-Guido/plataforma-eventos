@@ -8,6 +8,7 @@ $container->set('config', function () {
         'key_refresh'  => $_ENV['KEY_REFRESH'],
         'jwt_ttl'      => (int) ($_ENV['JWT_EXPIRA'] ?? 3600),
         'refresh_dias' => (int) ($_ENV['REFRESH_DIAS'] ?? 7),
+        'max_entradas' => (int) ($_ENV['MAX_ENTRADAS_COMPRA'] ?? 6)
     ];
 });
 
