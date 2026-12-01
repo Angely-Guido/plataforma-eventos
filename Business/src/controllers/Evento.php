@@ -8,6 +8,7 @@ use App\Services\DataService;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use App\Validators\EventoValidator;
 
 final class Evento {
     public function __construct(private ContainerInterface $container) {}
@@ -56,6 +57,60 @@ final class Evento {
 
         return $this->reenviar($response,
             $this->container->get(DataService::class)->get('eventos/' . $tipo . '/' . $idUsuario, $query));
+    }
+
+    
+    public function crear(Request $request, Response $response): Response {
+        [$idUsuario] = $this->usuario($request);
+        $datos = (array) $request->getParsedBody();
+
+        $errores = (new EventoValidator())->validate($datos);
+        if ($errores !== []) {
+            return $this->json($response, ['ok' => false, 'error' => 'Datos inválidos.', 'errores' => $errores], 422);
+        }
+
+        $cuerpo = $this->campos($datos) + ['id_organizador' => $idUsuario];
+
+        return $this->reenviar($response, $this->container->get(DataService::class)->post('eventos', $cuerpo));
+    }
+
+    public function actualizar(Request $request, Response $response, array $args): Response {
+        [$idUsuario] = $this->usuario($request);
+        $idEvento = (int) $args['id'];
+        $datos = (array) $request->getParsedBody();
+
+        $errores = (new EventoValidator())->validate($datos);
+        if ($errores !== []) {
+            return $this->json($response, ['ok' => false, 'error' => 'Datos inválidos.', 'errores' => $errores], 422);
+        }
+
+        $problema = $this->revisarDueno($idEvento, $idUsuario);
+        if ($problema !== null) {
+            return $this->json($response, ['ok' => false, 'error' => $problema[1]], $problema[0]);
+        }
+
+        return $this->reenviar($response,
+            $this->container->get(DataService::class)->put('eventos/' . $idEvento, $this->campos($datos)));
+    }
+
+    private function revisarDueno(int $idEvento, int $idUsuario): ?array {
+        $upstream = $this->container->get(DataService::class)->get('eventos/' . $idEvento);
+        if ($upstream->getStatusCode() !== 200) {
+            return [404, 'Evento no encontrado.'];
+        }
+
+        $evento = json_decode((string) $upstream->getBody(), true)['data'];
+        if ($evento['id_organizador'] !== $idUsuario) {
+            return [403, 'Solo el organizador del evento puede modificarlo.'];
+        }
+
+        return null;
+    }
+
+    private function campos(array $datos): array {
+        return array_intersect_key($datos, array_flip(
+            ['titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'id_categoria', 'id_lugar']
+        ));
     }
 
     private function usuario(Request $request): array {
