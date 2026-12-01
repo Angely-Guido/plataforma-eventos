@@ -2,7 +2,7 @@
 
 namespace App\controllers;
 
-use App\Models\Categoria;
+use App\Models\Categoria as CategoriaModel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
@@ -12,7 +12,7 @@ $app->group('/api', function (RouteCollectorProxy $api) {
     $api->get('/prueba', function (Request $request, Response $response) {
         $this->get('eloquent');
 
-        $datos = ['ok' => true, 'data' => Categoria::all()];
+        $datos = ['ok' => true, 'data' => CategoriaModel::all()];
         $response->getBody()->write(json_encode($datos, JSON_UNESCAPED_UNICODE));
 
         return $response->withHeader('Content-Type', 'application/json; charset=utf-8');
@@ -32,5 +32,19 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->post('', Usuario::class . ':crear');
         $endpoint->put('/{id:[0-9]+}', Usuario::class . ':actualizar');
         $endpoint->patch('/{id:[0-9]+}/estado', Usuario::class . ':cambiarEstado');
+    });
+
+    $api->group('/categorias', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('', Categoria::class . ':listar');
+        $endpoint->post('', Categoria::class . ':crear');
+        $endpoint->put('/{id:[0-9]+}', Categoria::class . ':actualizar');
+        $endpoint->delete('/{id:[0-9]+}', Categoria::class . ':eliminar');
+    });
+
+    $api->group('/lugares', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('', Lugar::class . ':listar');
+        $endpoint->post('', Lugar::class . ':crear');
+        $endpoint->put('/{id:[0-9]+}', Lugar::class . ':actualizar');
+        $endpoint->delete('/{id:[0-9]+}', Lugar::class . ':eliminar');
     });
 });
