@@ -29,6 +29,12 @@ const OPCIONES: OpcionMenu[] = [
     ruta: '/catalogo',
     roles: [Roles.Administrador, Roles.Organizador, Roles.Ayudante, Roles.Cliente],
   },
+  {
+    etiqueta: 'Mis entradas',
+    icono: 'confirmation_number',
+    ruta: '/mis-entradas',
+    roles: [Roles.Cliente],
+  },
   { 
     etiqueta: 'Ayudantes', 
     icono: 'group', 
