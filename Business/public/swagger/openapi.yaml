@@ -29,6 +29,7 @@ tags:
   - name: Categorías
   - name: Lugares
   - name: Reportes
+  - name: Ayudantes
 
 components:
   securitySchemes:
@@ -219,6 +220,15 @@ components:
         direccion: { type: string, minLength: 2, maxLength: 255, example: 'Limón centro, 200 m norte del parque' }
         capacidad: { type: integer, minimum: 1, example: 400 }
 
+    Ayudante:
+      type: object
+      properties:
+        id_usuario: { type: integer, example: 4 }
+        nombre: { type: string, example: Ana }
+        apellidos: { type: string, example: Brown Castro }
+        correo: { type: string, example: ayudante1@example.com }
+        activo: { type: boolean, example: true }
+
   responses:
     NoAutenticado:
       description: Token inválido o ausente
@@ -275,3 +285,6 @@ paths:
   /reportes/ingresos-por-evento:  { $ref: 'reportes.yaml#/ingresos-por-evento' }
   /reportes/ventas-por-tipo:      { $ref: 'reportes.yaml#/ventas-por-tipo' }
   /reportes/asistencia:           { $ref: 'reportes.yaml#/asistencia' }
+  /ayudantes:                              { $ref: 'ayudantes.yaml#/disponibles' }
+  /eventos/{id}/ayudantes:                 { $ref: 'ayudantes.yaml#/de-evento' }
+  /eventos/{id}/ayudantes/{idAyudante}:    { $ref: 'ayudantes.yaml#/quitar' }
