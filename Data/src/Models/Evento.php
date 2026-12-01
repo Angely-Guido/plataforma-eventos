@@ -18,15 +18,14 @@ class Evento extends Model {
         'id_categoria'   => 'integer',
         'id_lugar'       => 'integer',
         'id_organizador' => 'integer',
+        'finalizado'     => 'boolean',
     ];
 
-    public function categoria()
-    {
+    public function categoria() {
         return $this->belongsTo(Categoria::class, 'id_categoria');
     }
 
-    public function lugar()
-    {
+    public function lugar() {
         return $this->belongsTo(Lugar::class, 'id_lugar');
     }
 }

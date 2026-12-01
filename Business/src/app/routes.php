@@ -52,4 +52,11 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->put('/{id:[0-9]+}', Lugar::class . ':actualizar')->add($admin);
         $endpoint->delete('/{id:[0-9]+}', Lugar::class . ':eliminar')->add($admin);
     });
+    $api->group('/eventos', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('', Evento::class . ':listar');
+        $endpoint->get('/{id:[0-9]+}', Evento::class . ':obtener');
+    });
+
+    $api->get('/mis-eventos', Evento::class . ':misEventos')
+        ->add(new RolMiddleware(['Organizador', 'Ayudante']));
 });
