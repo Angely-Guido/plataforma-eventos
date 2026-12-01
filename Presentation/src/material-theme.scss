@@ -17,6 +17,12 @@ html {
       density: 0,
     )
   );
+  @include mat.theme-overrides((
+    primary: #4B1F6F,
+    on-primary: #ffffff,
+    primary-container: #C6B6DD,
+    on-primary-container: #2A123F,
+  ));
 }
 
 body {

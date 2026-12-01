@@ -23,6 +23,13 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./components/registro-component/registro-component').then((m) => m.RegistroComponent),
     },
+    {
+        path: 'catalogo',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Administrador, Roles.Organizador, Roles.Ayudante, Roles.Cliente] },
+        loadComponent: () =>
+            import('./components/catalogo-component/catalogo-component').then((m) => m.CatalogoComponent),
+    },
 
     {
         path: 'error403',

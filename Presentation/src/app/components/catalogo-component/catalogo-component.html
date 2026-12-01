@@ -1,1 +1,52 @@
-<p>catalogo-component works!</p>
+<section class="mx-auto max-w-[1150px] px-4 pt-6 pb-14" aria-labelledby="titulo-catalogo">
+    <h1 id="titulo-catalogo" class="mb-5 text-[32px] font-medium text-imperial">Eventos</h1>
+
+    @if (srvEventos.eventos.isLoading()) {
+    <p aria-live="polite" class="text-secundario">Cargando eventos…</p>
+    } @else if (mensajeError()) {
+    <p class="rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+    } @else if (eventos().length === 0) {
+    <p class="text-secundario">No hay eventos publicados por ahora.</p>
+    } @else {
+    <ul class="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        @for (evento of eventos(); track evento.id_evento) {
+        <li>
+            <mat-card appearance="outlined" class="flex h-full flex-col overflow-hidden">
+                @if (srvEventos.urlBanner(evento.imagen_banner); as banner) {
+                <img [src]="banner" [alt]="'Banner de ' + evento.titulo" class="aspect-video w-full object-cover" />
+                } @else {
+                <div class="grid aspect-video place-items-center bg-amatista" aria-hidden="true">
+                    <mat-icon fontSet="material-symbols-outlined" class="h-14! w-14! text-[56px]! text-orquidea!">confirmation_number</mat-icon>
+                </div>
+                }
+
+                <div class="flex flex-1 flex-col gap-2 p-4">
+                    <h2 class="m-0 text-lg leading-snug font-medium text-imperial">{{ evento.titulo }}</h2>
+                    <span class="w-fit rounded-lg bg-orquidea/45 px-2.5 py-0.5 text-xs font-medium text-imperial">
+                        {{ evento.categoria }}
+                    </span>
+                    <p class="m-0 flex items-center gap-2 text-sm text-secundario">
+                        <mat-icon fontSet="material-symbols-outlined" class="text-amatista!" aria-hidden="true">calendar_month</mat-icon>
+                        {{ evento.fecha_inicio | date: 'dd/MM/yyyy HH:mm' }}
+                    </p>
+                    <p class="m-0 flex items-center gap-2 text-sm text-secundario">
+                        <mat-icon fontSet="material-symbols-outlined" class="text-amatista!" aria-hidden="true">location_on</mat-icon>
+                        {{ evento.lugar }}
+                    </p>
+                    @if (evento.finalizado) {
+                    <p class="m-0 text-sm font-medium text-error">Finalizado</p>
+                    }
+                    <a matButton="filled" class="mt-auto w-full" [routerLink]="['/eventos', evento.id_evento]">Ver detalle</a>
+                </div>
+            </mat-card>
+        </li>
+        }
+    </ul>
+
+    <nav class="mt-8 flex items-center justify-center gap-3 text-sm text-secundario" aria-label="Paginación">
+        <button matButton type="button" [disabled]="pagina() <= 1" (click)="cargar(pagina() - 1)">Anterior</button>
+        <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
+        <button matButton type="button" [disabled]="pagina() >= totalPaginas()" (click)="cargar(pagina() + 1)">Siguiente</button>
+    </nav>
+    }
+</section>
