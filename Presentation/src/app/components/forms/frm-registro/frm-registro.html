@@ -1,0 +1,58 @@
+<h2 mat-dialog-title class="text-center">Crear cuenta</h2>
+
+<form [formRoot]="frmRegistro">
+    <mat-dialog-content>
+        <div class="flex flex-col gap-2">
+            <mat-form-field appearance="outline">
+                <mat-label>Nombre</mat-label>
+                <input matInput type="text" autocomplete="given-name" [formField]="frmRegistro.nombre" />
+                @if (frmRegistro.nombre().touched() && frmRegistro.nombre().invalid()) {
+                @for (error of frmRegistro.nombre().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Apellidos</mat-label>
+                <input matInput type="text" autocomplete="family-name" [formField]="frmRegistro.apellidos" />
+                @if (frmRegistro.apellidos().touched() && frmRegistro.apellidos().invalid()) {
+                @for (error of frmRegistro.apellidos().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Correo</mat-label>
+                <input matInput type="email" autocomplete="email" [formField]="frmRegistro.correo" />
+                @if (frmRegistro.correo().touched() && frmRegistro.correo().invalid()) {
+                @for (error of frmRegistro.correo().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Contraseña</mat-label>
+                <input matInput type="password" autocomplete="new-password" [formField]="frmRegistro.contrasena" />
+                @if (frmRegistro.contrasena().touched() && frmRegistro.contrasena().invalid()) {
+                @for (error of frmRegistro.contrasena().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+        </div>
+
+        @if (mensajeError()) {
+        <p class="text-center text-red-700" role="alert">{{ mensajeError() }}</p>
+        }
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button matButton type="button" (click)="irALogin()">Ya tengo cuenta</button>
+        <button matButton="filled" type="submit" [disabled]="frmRegistro().invalid() || enviando()">
+            Registrarme
+        </button>
+    </mat-dialog-actions>
+</form>

@@ -17,6 +17,13 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./components/home-component/home-component').then((m) => m.HomeComponent),
     },
+
+    {
+        path: 'registro',
+        loadComponent: () =>
+            import('./components/registro-component/registro-component').then((m) => m.RegistroComponent),
+    },
+
     {
         path: 'error403',
         loadComponent: () =>

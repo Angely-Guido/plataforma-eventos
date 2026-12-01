@@ -43,6 +43,11 @@ export class FrmLogin {
     },
   );
 
+  irARegistro(): void {
+    this.dialogRef.close();
+    this.router.navigate(['/registro']);
+  }
+
   private iniciarSesion(): void {
     this.mensajeError.set('');
     this.enviando.set(true);
