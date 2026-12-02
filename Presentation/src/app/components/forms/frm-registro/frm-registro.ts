@@ -82,8 +82,8 @@ export class FrmRegistro {
       .pipe(switchMap(() => this.srvAuth.iniciarSesion({ correo, contrasena })))
       .subscribe({
         next: () => {
-          this.router.navigate(['/home']);
-        },
+          this.router.navigate(['/home'], { replaceUrl: true });
+          },
         error: (respuesta: HttpErrorResponse) => {
           this.enviando.set(false);
           const errores = Object.values(respuesta.error?.errores ?? {}).join(' ');

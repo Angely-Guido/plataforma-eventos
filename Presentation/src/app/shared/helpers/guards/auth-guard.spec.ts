@@ -4,7 +4,7 @@ import { ActivatedRouteSnapshot, provideRouter, RouterStateSnapshot } from '@ang
 
 import { Roles } from '../../models/roles';
 import { AuthService } from '../../services/auth-service';
-import { authGuard } from './auth-guard';
+import { authGuard, invitadoGuard  } from './auth-guard';
 
 describe('authGuard', () => {
   function ejecutar(idRol: Roles | null, permitidos: Roles[]) {
@@ -36,4 +36,26 @@ describe('authGuard', () => {
   it('con un rol permitido deja pasar', () => {
     expect(ejecutar(Roles.Administrador, [Roles.Administrador])).toBe(true);
   });
+
+  
+describe('invitadoGuard', () => {
+  function ejecutar(conSesion: boolean) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { estaAutenticado: () => conSesion } },
+      ],
+    });
+    return TestBed.runInInjectionContext(() =>
+      invitadoGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
+  }
+
+  it('con sesión envía al inicio', () => {
+    expect(String(ejecutar(true))).toBe('/home');
+  });
+
+  it('sin sesión deja ver el login', () => {
+    expect(ejecutar(false)).toBe(true);
+  });
+});
 });

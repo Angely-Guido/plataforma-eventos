@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard } from './shared/helpers/guards/auth-guard';
+import { authGuard, invitadoGuard  } from './shared/helpers/guards/auth-guard';
 import { Roles } from './shared/models/roles';
 
 export const routes: Routes = [
@@ -8,6 +8,7 @@ export const routes: Routes = [
     {
         path: 'login',
         title: 'Iniciar sesión · EntráYa',
+        canActivate: [invitadoGuard],
         loadComponent: () =>
             import('./components/login-component/login-component').then((m) => m.LoginComponent),
     },
@@ -23,6 +24,7 @@ export const routes: Routes = [
     {
         path: 'registro',
         title: 'Crear cuenta · EntráYa',
+        canActivate: [invitadoGuard],
         loadComponent: () =>
             import('./components/registro-component/registro-component').then((m) => m.RegistroComponent),
     },

@@ -33,3 +33,11 @@ export const authGuard: CanActivateFn = (route) => {
     catchError(() => of(login)),
   );
 };
+
+
+export const invitadoGuard: CanActivateFn = () => {
+  const srvAuth = inject(AuthService);
+  const router = inject(Router);
+
+  return srvAuth.estaAutenticado() ? router.createUrlTree(['/home']) : true;
+};

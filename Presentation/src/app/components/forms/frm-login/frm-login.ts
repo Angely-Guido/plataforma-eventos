@@ -54,8 +54,8 @@ export class FrmLogin {
 
     this.srvAuth.iniciarSesion(this.objLogin()).subscribe({
       next: () => {
-        this.router.navigate(['/home']);
-      },
+        this.router.navigate(['/home'], { replaceUrl: true });
+          },
       error: (respuesta: HttpErrorResponse) => {
         this.enviando.set(false);
         this.mensajeError.set(respuesta.error?.error ?? 'No se pudo conectar con el servidor.');
