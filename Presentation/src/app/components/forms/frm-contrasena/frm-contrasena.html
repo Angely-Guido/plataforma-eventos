@@ -1,0 +1,53 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold">{{ titulo }}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <form id="frmContrasena" [formRoot]="frmContrasena" class="grid gap-1 py-2">
+
+        @if (!esRestablecer) {
+        <mat-form-field appearance="outline">
+            <mat-label>Contraseña actual</mat-label>
+            <input matInput type="password" autocomplete="current-password" [formField]="frmContrasena.actual" />
+            @if (frmContrasena.actual().touched() && frmContrasena.actual().invalid()) {
+            @for (error of frmContrasena.actual().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline">
+            <mat-label>{{ esRestablecer ? 'Contraseña temporal' : 'Nueva contraseña' }}</mat-label>
+            <input matInput type="password" autocomplete="new-password" [formField]="frmContrasena.nueva" />
+            <mat-hint>8 a 64 caracteres, con mayúscula, minúscula y número.</mat-hint>
+            @if (frmContrasena.nueva().touched() && frmContrasena.nueva().invalid()) {
+            @for (error of frmContrasena.nueva().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Confirmar contraseña</mat-label>
+            <input matInput type="password" autocomplete="new-password" [formField]="frmContrasena.confirmacion" />
+            @if (frmContrasena.confirmacion().touched() && frmContrasena.confirmacion().invalid()) {
+            @for (error of frmContrasena.confirmacion().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        @if (esRestablecer) {
+        <p class="m-0 text-sm text-secundario">El usuario tendrá que iniciar sesión de nuevo con esta contraseña.</p>
+        }
+
+        @if (mensajeError()) {
+        <p class="m-0 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+        }
+    </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button matButton type="button" [mat-dialog-close]="false" [disabled]="enviando()">Cancelar</button>
+    <button matButton="filled" type="submit" form="frmContrasena" [disabled]="frmContrasena().invalid() || enviando()">
+        {{ enviando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+</mat-dialog-actions>

@@ -1,11 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-
+import { FrmContrasena } from './components/forms/frm-contrasena/frm-contrasena';
 import { Roles } from './shared/models/roles';
 import { AuthService } from './shared/services/auth-service';
 
@@ -102,9 +104,22 @@ const OPCIONES: OpcionMenu[] = [
 })
 export class App {
   protected readonly srvAuth = inject(AuthService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
 
   readonly opciones = computed(() => {
     const usuario = this.srvAuth.usuario();
     return usuario ? OPCIONES.filter((opcion) => opcion.roles.includes(usuario.id_rol)) : [];
   });
+
+  
+  abrirCambioContrasena(): void {
+    const dialogRef = this.dialog.open(FrmContrasena, { width: '100%', maxWidth: '28rem', disableClose: true });
+
+    dialogRef.afterClosed().subscribe((ok: boolean | undefined) => {
+      if (ok) {
+        this.snackBar.open('Contraseña actualizada.', 'Cerrar', { duration: 4000 });
+      }
+    });
+  }
 }

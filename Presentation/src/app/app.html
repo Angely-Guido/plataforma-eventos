@@ -9,6 +9,10 @@
         </a>
         <span class="flex-1"></span>
         <span class="hidden text-sm sm:inline">{{ usuario.nombre }} ({{ usuario.rol }})</span>
+        <button matIconButton type="button" aria-label="Cambiar contraseña" title="Cambiar contraseña" class="[--mat-icon-button-icon-color:white]"
+            (click)="menu.close(); abrirCambioContrasena()">
+            <mat-icon fontSet="material-symbols-outlined">key</mat-icon>
+        </button>
         <button matIconButton type="button" aria-label="Cerrar sesión" title="Cerrar sesión" class="[--mat-icon-button-icon-color:white]"
             (click)="menu.close(); srvAuth.cerrarSesion()">
             <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>

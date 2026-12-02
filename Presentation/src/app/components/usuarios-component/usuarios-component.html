@@ -65,6 +65,12 @@
                                 aria-label="Editar {{ u.nombre }} {{ u.apellidos }}">
                                 <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
                             </button>
+                            <span [matTooltip]="esYo(u) ? 'Use Cambiar contraseña en la barra superior' : 'Restablecer contraseña'">
+                                <button matIconButton type="button" (click)="restablecer(u)" [disabled]="esYo(u)"
+                                    [attr.aria-label]="'Restablecer la contraseña de ' + u.nombre + ' ' + u.apellidos">
+                                    <mat-icon fontSet="material-symbols-outlined">lock_reset</mat-icon>
+                                </button>
+                            </span>
                             <span [matTooltip]="esYo(u) ? 'No puedes desactivar tu propia cuenta' : (u.activo ? 'Desactivar' : 'Activar')">
                                 <button matIconButton type="button" (click)="alternar(u)"
                                     [disabled]="esYo(u) || procesando()"

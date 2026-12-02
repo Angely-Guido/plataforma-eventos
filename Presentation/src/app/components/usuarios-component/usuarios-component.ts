@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { FrmContrasena } from '../forms/frm-contrasena/frm-contrasena';
 
 import { PaginadorEs } from '../../shared/helpers/paginador-es';
 import { UsuarioModel } from '../../shared/models/usuario-model';
@@ -70,6 +71,23 @@ export class UsuariosComponent {
           : `Se creó la cuenta de ${guardado.nombre} ${guardado.apellidos}.`,
       );
       this.cargar();
+    });
+  }
+
+  
+  restablecer(usuario: UsuarioModel): void {
+    const dialogRef = this.dialog.open(FrmContrasena, {
+      width: '100%',
+      maxWidth: '28rem',
+      data: { idUsuario: usuario.id_usuario, nombre: `${usuario.nombre} ${usuario.apellidos}` },
+      disableClose: true,
+    });
+
+    dialogRef.afterClosed().subscribe((ok: boolean | undefined) => {
+      if (ok) {
+        this.mensajeError.set('');
+        this.mensaje.set(`Se restableció la contraseña de ${usuario.nombre} ${usuario.apellidos}. Su sesión se cerró.`);
+      }
     });
   }
 

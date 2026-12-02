@@ -26,4 +26,13 @@ export class UsuarioService {
     cambiarEstado(idUsuario: number, activo: boolean) {
         return this.http.patch<ApiRespuesta<UsuarioModel>>(`${this.url}/${idUsuario}/estado`, { activo });
     }
+
+    
+    cambiarContrasena(actual: string, nueva: string, confirmacion: string) {
+        return this.http.patch<ApiRespuesta<null>>(`${this.url}/contrasena`, { actual, nueva, confirmacion });
+    }
+
+    restablecerContrasena(idUsuario: number, nueva: string) {
+        return this.http.patch<ApiRespuesta<null>>(`${this.url}/${idUsuario}/contrasena`, { nueva });
+    }
 }
