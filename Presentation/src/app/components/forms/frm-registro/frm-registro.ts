@@ -10,10 +10,6 @@ import {
   pattern,
   required,
 } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { switchMap } from 'rxjs';
 
@@ -21,7 +17,7 @@ import { RegistroForm } from '../../../shared/models/interfaces';
 import { AuthService } from '../../../shared/services/auth-service';
 
 @Component({
-  imports: [FormField, FormRoot, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule],
+  imports: [FormField, FormRoot],
   selector: 'app-frm-registro',
   styleUrl: './frm-registro.css',
   templateUrl: './frm-registro.html',
@@ -29,10 +25,10 @@ import { AuthService } from '../../../shared/services/auth-service';
 export class FrmRegistro {
   private readonly srvAuth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly dialogRef = inject(MatDialogRef<FrmRegistro>);
 
   readonly mensajeError = signal('');
   readonly enviando = signal(false);
+  readonly verContrasena = signal(false);
 
   readonly objRegistro = signal<RegistroForm>({
     nombre: '',
@@ -67,8 +63,11 @@ export class FrmRegistro {
     },
   );
 
+  alternarContrasena(): void {
+    this.verContrasena.update((visible) => !visible);
+  }
+
   irALogin(): void {
-    this.dialogRef.close();
     this.router.navigate(['/login']);
   }
 
@@ -83,7 +82,6 @@ export class FrmRegistro {
       .pipe(switchMap(() => this.srvAuth.iniciarSesion({ correo, contrasena })))
       .subscribe({
         next: () => {
-          this.dialogRef.close();
           this.router.navigate(['/home']);
         },
         error: (respuesta: HttpErrorResponse) => {

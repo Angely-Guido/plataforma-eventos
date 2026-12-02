@@ -1,17 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+
 import { Router } from '@angular/router';
 
 import { LoginForm } from '../../../shared/models/interfaces';
 import { AuthService } from '../../../shared/services/auth-service';
 
 @Component({
-  imports: [FormField, FormRoot, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule],
+  imports: [FormField, FormRoot],
   selector: 'app-frm-login',
   styleUrl: './frm-login.css',
   templateUrl: './frm-login.html',
@@ -19,10 +16,10 @@ import { AuthService } from '../../../shared/services/auth-service';
 export class FrmLogin {
   private readonly srvAuth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly dialogRef = inject(MatDialogRef<FrmLogin>);
 
   readonly mensajeError = signal('');
   readonly enviando = signal(false);
+  readonly verContrasena = signal(false);
 
   readonly objLogin = signal<LoginForm>({
     correo: '',
@@ -43,8 +40,11 @@ export class FrmLogin {
     },
   );
 
+  alternarContrasena(): void {
+    this.verContrasena.update((visible) => !visible);
+  }
+
   irARegistro(): void {
-    this.dialogRef.close();
     this.router.navigate(['/registro']);
   }
 
@@ -54,7 +54,6 @@ export class FrmLogin {
 
     this.srvAuth.iniciarSesion(this.objLogin()).subscribe({
       next: () => {
-        this.dialogRef.close();
         this.router.navigate(['/home']);
       },
       error: (respuesta: HttpErrorResponse) => {

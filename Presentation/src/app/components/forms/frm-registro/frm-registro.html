@@ -1,58 +1,86 @@
-<h2 mat-dialog-title class="text-center">Crear cuenta</h2>
+<section class="w-full max-w-sm rounded-3xl bg-imperial p-8 shadow-2xl">
+    <h1 class="sr-only">Crear cuenta</h1>
+    <img src="/img/logo.png" alt="EntráYa: comprá, escaneá y entrá" class="mx-auto mb-6 block h-auto w-4/5 max-w-[260px]" />
 
-<form [formRoot]="frmRegistro">
-    <mat-dialog-content>
-        <div class="flex flex-col gap-2">
-            <mat-form-field appearance="outline">
-                <mat-label>Nombre</mat-label>
-                <input matInput type="text" autocomplete="given-name" [formField]="frmRegistro.nombre" />
-                @if (frmRegistro.nombre().touched() && frmRegistro.nombre().invalid()) {
-                @for (error of frmRegistro.nombre().errors(); track error.kind) {
-                <mat-error>{{ error.message }}</mat-error>
-                }
-                }
-            </mat-form-field>
+    <form [formRoot]="frmRegistro" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+            <label for="nombre" class="text-sm font-medium text-perla">Nombre</label>
+            <div class="relative">
+                <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">person</span>
+                <input id="nombre" type="text" autocomplete="given-name" placeholder="Tu nombre"
+                    [formField]="frmRegistro.nombre"
+                    class="w-full rounded-xl bg-white py-3 pl-11 pr-3 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
+            </div>
+            @if (frmRegistro.nombre().touched() && frmRegistro.nombre().invalid()) {
+            @for (error of frmRegistro.nombre().errors(); track error.kind) {
+            <p class="text-sm text-red-300">{{ error.message }}</p>
+            }
+            }
+        </div>
 
-            <mat-form-field appearance="outline">
-                <mat-label>Apellidos</mat-label>
-                <input matInput type="text" autocomplete="family-name" [formField]="frmRegistro.apellidos" />
-                @if (frmRegistro.apellidos().touched() && frmRegistro.apellidos().invalid()) {
-                @for (error of frmRegistro.apellidos().errors(); track error.kind) {
-                <mat-error>{{ error.message }}</mat-error>
-                }
-                }
-            </mat-form-field>
+        <div class="flex flex-col gap-1">
+            <label for="apellidos" class="text-sm font-medium text-perla">Apellidos</label>
+            <div class="relative">
+                <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">badge</span>
+                <input id="apellidos" type="text" autocomplete="family-name" placeholder="Tus apellidos"
+                    [formField]="frmRegistro.apellidos"
+                    class="w-full rounded-xl bg-white py-3 pl-11 pr-3 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
+            </div>
+            @if (frmRegistro.apellidos().touched() && frmRegistro.apellidos().invalid()) {
+            @for (error of frmRegistro.apellidos().errors(); track error.kind) {
+            <p class="text-sm text-red-300">{{ error.message }}</p>
+            }
+            }
+        </div>
 
-            <mat-form-field appearance="outline">
-                <mat-label>Correo</mat-label>
-                <input matInput type="email" autocomplete="email" [formField]="frmRegistro.correo" />
-                @if (frmRegistro.correo().touched() && frmRegistro.correo().invalid()) {
-                @for (error of frmRegistro.correo().errors(); track error.kind) {
-                <mat-error>{{ error.message }}</mat-error>
-                }
-                }
-            </mat-form-field>
+        <div class="flex flex-col gap-1">
+            <label for="correo" class="text-sm font-medium text-perla">Correo electrónico</label>
+            <div class="relative">
+                <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">mail</span>
+                <input id="correo" type="email" autocomplete="email" placeholder="nombre@correo.com"
+                    [formField]="frmRegistro.correo"
+                    class="w-full rounded-xl bg-white py-3 pl-11 pr-3 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
+            </div>
+            @if (frmRegistro.correo().touched() && frmRegistro.correo().invalid()) {
+            @for (error of frmRegistro.correo().errors(); track error.kind) {
+            <p class="text-sm text-red-300">{{ error.message }}</p>
+            }
+            }
+        </div>
 
-            <mat-form-field appearance="outline">
-                <mat-label>Contraseña</mat-label>
-                <input matInput type="password" autocomplete="new-password" [formField]="frmRegistro.contrasena" />
-                @if (frmRegistro.contrasena().touched() && frmRegistro.contrasena().invalid()) {
-                @for (error of frmRegistro.contrasena().errors(); track error.kind) {
-                <mat-error>{{ error.message }}</mat-error>
-                }
-                }
-            </mat-form-field>
+        <div class="flex flex-col gap-1">
+            <label for="contrasena" class="text-sm font-medium text-perla">Contraseña</label>
+            <div class="relative">
+                <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">lock</span>
+                <input id="contrasena" [type]="verContrasena() ? 'text' : 'password'" autocomplete="new-password"
+                    placeholder="Mínimo 8 caracteres" [formField]="frmRegistro.contrasena"
+                    class="w-full rounded-xl bg-white py-3 pl-11 pr-12 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
+                <button type="button" (click)="alternarContrasena()"
+                    [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                    [attr.aria-pressed]="verContrasena()"
+                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-secundario">
+                    {{ verContrasena() ? 'visibility_off' : 'visibility' }}
+                </button>
+            </div>
+            @if (frmRegistro.contrasena().touched() && frmRegistro.contrasena().invalid()) {
+            @for (error of frmRegistro.contrasena().errors(); track error.kind) {
+            <p class="text-sm text-red-300">{{ error.message }}</p>
+            }
+            }
         </div>
 
         @if (mensajeError()) {
-        <p class="text-center text-red-700" role="alert">{{ mensajeError() }}</p>
+        <p class="text-center text-red-300" role="alert">{{ mensajeError() }}</p>
         }
-    </mat-dialog-content>
 
-    <mat-dialog-actions align="end">
-        <button matButton type="button" (click)="irALogin()">Ya tengo cuenta</button>
-        <button matButton="filled" type="submit" [disabled]="frmRegistro().invalid() || enviando()">
+        <button type="submit" [disabled]="frmRegistro().invalid() || enviando()"
+            class="mt-2 cursor-pointer rounded-xl bg-orquidea py-3 font-semibold text-imperial disabled:cursor-not-allowed disabled:opacity-60">
             Registrarme
         </button>
-    </mat-dialog-actions>
-</form>
+
+        <p class="text-center text-sm text-perla">
+            ¿Ya tienes cuenta?
+            <button type="button" (click)="irALogin()" class="cursor-pointer font-semibold text-orquidea underline">Ingresar</button>
+        </p>
+    </form>
+</section>

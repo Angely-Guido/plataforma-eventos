@@ -1,0 +1,10 @@
+.login-fondo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 16px;
+    background:
+        linear-gradient(rgba(42, 18, 63, 0.7), rgba(42, 18, 63, 0.7)),
+        url('/img/fondo-login.avif') center / cover no-repeat;
+}

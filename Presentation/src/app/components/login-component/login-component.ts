@@ -1,21 +1,10 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Component } from '@angular/core';
 import { FrmLogin } from '../forms/frm-login/frm-login';
 
 @Component({
-  imports: [],
+  imports: [FrmLogin],
   selector: 'app-login-component',
   styleUrl: './login-component.css',
   templateUrl: './login-component.html',
 })
-export class LoginComponent implements OnInit {
-  private readonly dialogo = inject(MatDialog);
-
-  ngOnInit(): void {
-    this.dialogo.open(FrmLogin, {
-      width: '100%',
-      maxWidth: '400px',
-      disableClose: true,
-    });
-  }
-}
+export class LoginComponent {}
