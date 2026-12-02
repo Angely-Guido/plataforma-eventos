@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
     appId: 'com.plataformaeventos.app',
-    appName: 'Plataforma de eventos',
+    appName: 'EntráYa',
     webDir: 'dist/plataforma_eventos/browser',
     server: {
         cleartext: true,

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Plataforma de eventos</string>
-    <string name="title_activity_main">Plataforma de eventos</string>
+    <string name="app_name">EntráYa</string>
+    <string name="title_activity_main">EntráYa</string>
     <string name="package_name">com.plataformaeventos.app</string>
     <string name="custom_url_scheme">com.plataformaeventos.app</string>
 </resources>
