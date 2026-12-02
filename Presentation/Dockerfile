@@ -8,7 +8,8 @@ COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-
+ARG API_URL=http://localhost:9090/api
+RUN sed -i "s|http://localhost:9090/api|${API_URL}|g" src/environments/environment.ts
 RUN pnpm build
 
 FROM nginx:alpine
