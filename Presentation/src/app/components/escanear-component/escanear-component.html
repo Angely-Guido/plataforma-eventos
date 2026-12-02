@@ -6,10 +6,10 @@
     <p class="mt-4 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ errorCarga() }}</p>
     }
 
-    <div class="mt-5 grid gap-4 rounded-xl border border-lavanda/40 bg-white p-4">
-        <div class="grid gap-1">
+        <div class="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 rounded-xl border border-lavanda/40 bg-white p-4">
+                <div class="grid min-w-0 gap-1">
             <label for="evento" class="font-medium text-imperial">Evento</label>
-            <select id="evento" class="h-12 rounded-xl border border-lavanda bg-white px-3"
+            <select id="evento" class="h-12 w-full min-w-0 rounded-xl border border-lavanda bg-white px-3"
                 (change)="elegirEvento($any($event.target).value)">
                 <option value="0">Elija un evento</option>
                 @for (e of eventos(); track e.id_evento) {
