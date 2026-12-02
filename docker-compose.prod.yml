@@ -13,7 +13,7 @@ services:
     restart: unless-stopped
     build:
       args:
-        API_URL: https://entraya-ucr.chilecentral.cloudapp.azure.com/api
+        API_URL: https://entraya.belgiumcentral.cloudapp.azure.com/api  
   caddy:
     image: caddy:2
     container_name: eventos_caddy

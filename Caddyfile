@@ -1,5 +1,5 @@
-entraya-ucr.chilecentral.cloudapp.azure.com {
-    encode gzip
+entraya.belgiumcentral.cloudapp.azure.com {
+        encode gzip
     @business path /api/* /swagger /swagger/* /banners/*
     handle @business {
         reverse_proxy business:80
