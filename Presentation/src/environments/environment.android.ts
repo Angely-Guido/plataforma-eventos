@@ -1,3 +1,3 @@
 export const environment = {
-    servidor: 'http://localhost:9090/api',
+    servidor: 'http://192.168.0.17:9090/api',
 };
