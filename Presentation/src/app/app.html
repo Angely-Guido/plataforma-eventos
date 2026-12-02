@@ -30,10 +30,16 @@
         </mat-sidenav>
 
         <mat-sidenav-content>
-        <main>
-            <router-outlet />
-        </main>
-            
+            <div class="flex min-h-full flex-col">
+                <main class="flex-1">
+                    <router-outlet />
+                </main>
+                @if (srvAuth.usuario()) {
+                <footer class="border-t-2 border-orquidea bg-perla px-4 py-3 text-center text-sm text-secundario">
+                    © 2026 EntráYa · Proyecto IF0009 · UCR, Sede del Caribe
+                </footer>
+                }
+            </div>
         </mat-sidenav-content>
     </mat-sidenav-container>
 </div>

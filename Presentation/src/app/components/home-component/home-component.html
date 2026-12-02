@@ -1,12 +1,17 @@
-<mat-card class="m-4">
-    <mat-card-header>
-        <mat-card-title>Inicio</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-        @if (srvAuth.usuario(); as usuario) {
-        <p>Bienvenido, {{ usuario.nombre }}. Su rol es {{ usuario.rol }}.</p>
-        } @else {
-        <p>No ha iniciado sesión.</p>
+@if (srvAuth.usuario(); as usuario) {
+<section class="mx-auto max-w-5xl p-4 sm:p-6" aria-labelledby="titulo-inicio">
+    <h1 id="titulo-inicio" class="mb-6 text-2xl font-bold text-imperial">Hola, {{ usuario.nombre }}</h1>
+
+    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (tarjeta of tarjetas(); track tarjeta.ruta) {
+        <li>
+            <a [routerLink]="tarjeta.ruta" class="flex h-full flex-col gap-2 rounded-xl border-2 border-orquidea bg-white p-5 no-underline hover:border-amatista">
+                <mat-icon fontSet="material-symbols-outlined" aria-hidden="true" class="text-amatista">{{ tarjeta.icono }}</mat-icon>
+                <span class="text-lg font-bold text-imperial">{{ tarjeta.etiqueta }}</span>
+                <span class="text-sm text-secundario">{{ tarjeta.descripcion }}</span>
+            </a>
+        </li>
         }
-    </mat-card-content>
-</mat-card>
+    </ul>
+</section>
+}
