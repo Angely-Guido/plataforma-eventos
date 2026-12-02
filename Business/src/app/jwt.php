@@ -12,7 +12,7 @@ $app->add(new JwtAuthentication(
     [
         new RequestPathRule(
             ['/'],
-            ['/api/auth/register', '/api/auth/login', '/api/auth/refresh', '/api/prueba']
+            ['/api/auth/register', '/api/auth/login', '/api/auth/refresh']
         ),
     ]
 ));
