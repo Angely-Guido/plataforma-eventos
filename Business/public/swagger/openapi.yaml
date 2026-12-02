@@ -278,6 +278,8 @@ paths:
   /usuarios:              { $ref: 'usuarios.yaml#/usuarios' }
   /usuarios/{id}:         { $ref: 'usuarios.yaml#/usuario' }
   /usuarios/{id}/estado:  { $ref: 'usuarios.yaml#/estado' }
+  /usuarios/contrasena:       { $ref: 'usuarios.yaml#/contrasenaPropia' }
+  /usuarios/{id}/contrasena:  { $ref: 'usuarios.yaml#/contrasena' }
   /categorias:       { $ref: 'categorias.yaml#/lista' }
   /categorias/{id}:  { $ref: 'categorias.yaml#/item' }
   /lugares:          { $ref: 'lugares.yaml#/lista' }
