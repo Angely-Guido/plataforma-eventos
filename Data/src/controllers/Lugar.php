@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\controllers;
 
 use App\Models\Lugar as LugarModel;
+use App\Models\TipoEntrada as TipoEntradaModel;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -52,7 +53,14 @@ final class Lugar
             return $this->noEncontrado($response);
         }
 
-        $lugar->fill($this->campos($request));
+        $campos = $this->campos($request);
+        $asignados = $this->cuposAsignados($lugar->id_lugar);
+        if ($campos['capacidad'] < $asignados) {
+            return $this->json($response, ['ok' => false,
+                'error' => "La capacidad no puede ser menor que los cupos ya asignados en un evento activo ($asignados)."], 409);
+        }
+
+        $lugar->fill($campos);
         $lugar->save();
 
         return $this->json($response, ['ok' => true, 'data' => $lugar->toArray()], 200);
@@ -72,6 +80,18 @@ final class Lugar
         $lugar->delete();
 
         return $this->json($response, ['ok' => true, 'data' => null], 200);
+    }
+
+    private function cuposAsignados(int $idLugar): int {
+        return (int) (TipoEntradaModel::query()
+            ->join('evento', 'evento.id_evento', '=', 'tipo_entrada.id_evento')
+            ->where('evento.id_lugar', $idLugar)
+            ->where('evento.estado', '!=', 'cancelado')
+            ->whereRaw('evento.fecha_fin >= NOW()')
+            ->groupBy('tipo_entrada.id_evento')
+            ->selectRaw('SUM(tipo_entrada.cupo) AS total')
+            ->get()
+            ->max('total') ?? 0);
     }
 
     private function campos(Request $request): array {
