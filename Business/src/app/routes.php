@@ -21,7 +21,11 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->post('', Usuario::class . ':crear');
         $endpoint->put('/{id:[0-9]+}', Usuario::class . ':actualizar');
         $endpoint->patch('/{id:[0-9]+}/estado', Usuario::class . ':cambiarEstado');
+        $endpoint->patch('/{id:[0-9]+}/contrasena', Usuario::class . ':restablecerContrasena');
     })->add(new RolMiddleware(['Administrador']));
+
+    $api->patch('/usuarios/contrasena', Usuario::class . ':cambiarContrasena')
+        ->add(new RolMiddleware(['Administrador', 'Organizador', 'Ayudante', 'Cliente']));
 
     $api->group('/categorias', function (RouteCollectorProxy $endpoint) {
         $admin = new RolMiddleware(['Administrador']);

@@ -20,6 +20,8 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->post('', Usuario::class . ':crear');
         $endpoint->put('/{id:[0-9]+}', Usuario::class . ':actualizar');
         $endpoint->patch('/{id:[0-9]+}/estado', Usuario::class . ':cambiarEstado');
+        $endpoint->patch('/{id:[0-9]+}/contrasena', Usuario::class . ':cambiarContrasena');
+        $endpoint->patch('/{id:[0-9]+}/contrasena/restablecer', Usuario::class . ':restablecerContrasena');
     });
 
     $api->group('/categorias', function (RouteCollectorProxy $endpoint) {

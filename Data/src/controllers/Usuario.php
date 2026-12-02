@@ -11,8 +11,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-final class Usuario
-{
+final class Usuario {
     public function __construct(private ContainerInterface $container) {}
 
     public function listar(Request $request, Response $response): Response
@@ -113,6 +112,42 @@ final class Usuario
         }
 
         return $this->guardar($response, $usuario, 200);
+    }
+
+    public function cambiarContrasena(Request $request, Response $response, array $args): Response
+    {
+        $this->container->get('eloquent');
+        $datos = (array) $request->getParsedBody();
+
+        $usuario = UsuarioModel::find((int) $args['id']);
+        if ($usuario === null) {
+            return $this->noEncontrado($response);
+        }
+        if (!password_verify((string) ($datos['actual'] ?? ''), (string) $usuario->hash_contrasena)) {
+            return $this->json($response, ['ok' => false, 'error' => 'Datos inválidos.',
+                'errores' => ['actual' => 'La contraseña actual no es correcta.']], 422);
+        }
+
+        $usuario->hash_contrasena = password_hash((string) $datos['nueva'], PASSWORD_DEFAULT);
+        $usuario->save();
+
+        return $this->json($response, ['ok' => true, 'data' => null], 200);
+    }
+
+    public function restablecerContrasena(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+        $datos = (array) $request->getParsedBody();
+
+        $usuario = UsuarioModel::find((int) $args['id']);
+        if ($usuario === null) {
+            return $this->noEncontrado($response);
+        }
+
+        $usuario->hash_contrasena = password_hash((string) ($datos['nueva'] ?? ''), PASSWORD_DEFAULT);
+        $usuario->refresh_token = null;
+        $usuario->save();
+
+        return $this->json($response, ['ok' => true, 'data' => null], 200);
     }
 
     private function guardar(Response $response, UsuarioModel $usuario, int $status): Response

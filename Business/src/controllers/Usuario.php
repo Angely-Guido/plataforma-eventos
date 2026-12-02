@@ -9,6 +9,7 @@ use App\Validators\UsuarioValidator;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use App\Validators\ContrasenaValidator;
 
 final class Usuario
 {
@@ -86,6 +87,46 @@ final class Usuario
         }
 
         $upstream = $this->datos()->patch('usuarios/' . $args['id'] . '/estado', ['activo' => $activo]);
+
+        return $this->reenviar($response, $upstream);
+    }
+
+        public function cambiarContrasena(Request $request, Response $response): Response
+    {
+        $datos = (array) $request->getParsedBody();
+
+        $errores = (new ContrasenaValidator())->validarCambio($datos);
+        if ($errores !== []) {
+            return $this->invalido($response, $errores);
+        }
+
+        $token = (array) $request->getAttribute('token');
+        $upstream = $this->datos()->patch('usuarios/' . (int) ($token['sub'] ?? 0) . '/contrasena', [
+            'actual' => $datos['actual'],
+            'nueva'  => $datos['nueva'],
+        ]);
+
+        return $this->reenviar($response, $upstream);
+    }
+
+    public function restablecerContrasena(Request $request, Response $response, array $args): Response
+    {
+        $datos = (array) $request->getParsedBody();
+
+        $errores = (new ContrasenaValidator())->validarRestablecer($datos);
+        if ($errores !== []) {
+            return $this->invalido($response, $errores);
+        }
+
+        $token = (array) $request->getAttribute('token');
+        if ((int) ($token['sub'] ?? 0) === (int) $args['id']) {
+            return $this->json($response, ['ok' => false,
+                'error' => 'Para su propia contraseña use la opción Cambiar contraseña.'], 409);
+        }
+
+        $upstream = $this->datos()->patch('usuarios/' . $args['id'] . '/contrasena/restablecer', [
+            'nueva' => $datos['nueva'],
+        ]);
 
         return $this->reenviar($response, $upstream);
     }
