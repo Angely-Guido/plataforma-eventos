@@ -9,12 +9,16 @@
                 <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">person</span>
                 <input id="nombre" type="text" autocomplete="given-name" placeholder="Tu nombre"
                     [formField]="frmRegistro.nombre"
+                    [attr.aria-invalid]="frmRegistro.nombre().touched() && frmRegistro.nombre().invalid()"
+                    [attr.aria-describedby]="frmRegistro.nombre().touched() && frmRegistro.nombre().invalid() ? 'error-nombre' : null"
                     class="w-full rounded-xl bg-white py-3 pl-11 pr-3 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
             </div>
             @if (frmRegistro.nombre().touched() && frmRegistro.nombre().invalid()) {
-            @for (error of frmRegistro.nombre().errors(); track error.kind) {
-            <p class="text-sm text-red-300">{{ error.message }}</p>
-            }
+            <div id="error-nombre">
+                @for (error of frmRegistro.nombre().errors(); track error.kind) {
+                <p class="text-sm text-red-300">{{ error.message }}</p>
+                }
+            </div>
             }
         </div>
 
@@ -24,12 +28,16 @@
                 <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">badge</span>
                 <input id="apellidos" type="text" autocomplete="family-name" placeholder="Tus apellidos"
                     [formField]="frmRegistro.apellidos"
+                    [attr.aria-invalid]="frmRegistro.apellidos().touched() && frmRegistro.apellidos().invalid()"
+                    [attr.aria-describedby]="frmRegistro.apellidos().touched() && frmRegistro.apellidos().invalid() ? 'error-apellidos' : null"
                     class="w-full rounded-xl bg-white py-3 pl-11 pr-3 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
             </div>
             @if (frmRegistro.apellidos().touched() && frmRegistro.apellidos().invalid()) {
-            @for (error of frmRegistro.apellidos().errors(); track error.kind) {
-            <p class="text-sm text-red-300">{{ error.message }}</p>
-            }
+            <div id="error-apellidos">
+                @for (error of frmRegistro.apellidos().errors(); track error.kind) {
+                <p class="text-sm text-red-300">{{ error.message }}</p>
+                }
+            </div>
             }
         </div>
 
@@ -39,12 +47,16 @@
                 <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">mail</span>
                 <input id="correo" type="email" autocomplete="email" placeholder="nombre@correo.com"
                     [formField]="frmRegistro.correo"
+                    [attr.aria-invalid]="frmRegistro.correo().touched() && frmRegistro.correo().invalid()"
+                    [attr.aria-describedby]="frmRegistro.correo().touched() && frmRegistro.correo().invalid() ? 'error-correo' : null"
                     class="w-full rounded-xl bg-white py-3 pl-11 pr-3 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
             </div>
             @if (frmRegistro.correo().touched() && frmRegistro.correo().invalid()) {
-            @for (error of frmRegistro.correo().errors(); track error.kind) {
-            <p class="text-sm text-red-300">{{ error.message }}</p>
-            }
+            <div id="error-correo">
+                @for (error of frmRegistro.correo().errors(); track error.kind) {
+                <p class="text-sm text-red-300">{{ error.message }}</p>
+                }
+            </div>
             }
         </div>
 
@@ -54,6 +66,8 @@
                 <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">lock</span>
                 <input id="contrasena" [type]="verContrasena() ? 'text' : 'password'" autocomplete="new-password"
                     placeholder="Mínimo 8 caracteres" [formField]="frmRegistro.contrasena"
+                    [attr.aria-invalid]="frmRegistro.contrasena().touched() && frmRegistro.contrasena().invalid()"
+                    [attr.aria-describedby]="frmRegistro.contrasena().touched() && frmRegistro.contrasena().invalid() ? 'error-contrasena' : null"
                     class="w-full rounded-xl bg-white py-3 pl-11 pr-12 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
                 <button type="button" (click)="alternarContrasena()"
                     [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
@@ -63,9 +77,11 @@
                 </button>
             </div>
             @if (frmRegistro.contrasena().touched() && frmRegistro.contrasena().invalid()) {
-            @for (error of frmRegistro.contrasena().errors(); track error.kind) {
-            <p class="text-sm text-red-300">{{ error.message }}</p>
-            }
+            <div id="error-contrasena">
+                @for (error of frmRegistro.contrasena().errors(); track error.kind) {
+                <p class="text-sm text-red-300">{{ error.message }}</p>
+                }
+            </div>
             }
         </div>
 

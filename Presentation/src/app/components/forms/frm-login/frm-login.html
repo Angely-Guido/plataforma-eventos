@@ -1,20 +1,23 @@
 <section class="w-full max-w-sm rounded-3xl bg-imperial p-8 shadow-2xl">
     <h1 class="sr-only">Iniciar sesión</h1>
     <img src="/img/logo.png" alt="EntráYa: comprá, escaneá y entrá" class="mx-auto mb-6 block h-auto w-4/5 max-w-[260px]" />
-
-    <form [formRoot]="frmLogin" class="flex flex-col gap-4">
+        <form [formRoot]="frmLogin" class="flex flex-col gap-4">
         <div class="flex flex-col gap-1">
             <label for="correo" class="text-sm font-medium text-perla">Correo electrónico</label>
             <div class="relative">
                 <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">mail</span>
                 <input id="correo" type="email" autocomplete="username" placeholder="nombre@correo.com"
                     [formField]="frmLogin.correo"
+                    [attr.aria-invalid]="frmLogin.correo().touched() && frmLogin.correo().invalid()"
+                    [attr.aria-describedby]="frmLogin.correo().touched() && frmLogin.correo().invalid() ? 'error-correo' : null"
                     class="w-full rounded-xl bg-white py-3 pl-11 pr-3 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
             </div>
             @if (frmLogin.correo().touched() && frmLogin.correo().invalid()) {
-            @for (error of frmLogin.correo().errors(); track error.kind) {
-            <p class="text-sm text-red-300">{{ error.message }}</p>
-            }
+            <div id="error-correo">
+                @for (error of frmLogin.correo().errors(); track error.kind) {
+                <p class="text-sm text-red-300">{{ error.message }}</p>
+                }
+            </div>
             }
         </div>
 
@@ -24,6 +27,8 @@
                 <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secundario" aria-hidden="true">lock</span>
                 <input id="contrasena" [type]="verContrasena() ? 'text' : 'password'" autocomplete="current-password"
                     placeholder="Tu contraseña" [formField]="frmLogin.contrasena"
+                    [attr.aria-invalid]="frmLogin.contrasena().touched() && frmLogin.contrasena().invalid()"
+                    [attr.aria-describedby]="frmLogin.contrasena().touched() && frmLogin.contrasena().invalid() ? 'error-contrasena' : null"
                     class="w-full rounded-xl bg-white py-3 pl-11 pr-12 text-tinta placeholder:text-secundario/70 focus:outline-2 focus:outline-orquidea" />
                 <button type="button" (click)="alternarContrasena()"
                     [attr.aria-label]="verContrasena() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
@@ -33,9 +38,11 @@
                 </button>
             </div>
             @if (frmLogin.contrasena().touched() && frmLogin.contrasena().invalid()) {
-            @for (error of frmLogin.contrasena().errors(); track error.kind) {
-            <p class="text-sm text-red-300">{{ error.message }}</p>
-            }
+            <div id="error-contrasena">
+                @for (error of frmLogin.contrasena().errors(); track error.kind) {
+                <p class="text-sm text-red-300">{{ error.message }}</p>
+                }
+            </div>
             }
         </div>
 

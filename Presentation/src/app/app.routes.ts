@@ -7,11 +7,13 @@ export const routes: Routes = [
     { path: '', redirectTo: 'home', pathMatch: 'full' },
     {
         path: 'login',
+        title: 'Iniciar sesión · EntráYa',
         loadComponent: () =>
             import('./components/login-component/login-component').then((m) => m.LoginComponent),
     },
     {
         path: 'home',
+        title: 'Inicio · EntráYa',
         canActivate: [authGuard],
         data: { roles: [Roles.Administrador, Roles.Organizador, Roles.Ayudante, Roles.Cliente] },
         loadComponent: () =>
@@ -20,6 +22,7 @@ export const routes: Routes = [
 
     {
         path: 'registro',
+        title: 'Crear cuenta · EntráYa',
         loadComponent: () =>
             import('./components/registro-component/registro-component').then((m) => m.RegistroComponent),
     },
@@ -60,6 +63,7 @@ export const routes: Routes = [
     },
     {
         path: 'ayudantes',
+        title: 'Ayudantes · EntráYa',
         canActivate: [authGuard],
         data: { roles: [Roles.Organizador] },
         loadComponent: () =>
@@ -68,6 +72,7 @@ export const routes: Routes = [
 
     {
         path: 'dashboard',
+        title: 'Panel · EntráYa',
         canActivate: [authGuard],
         data: { roles: [Roles.Administrador, Roles.Organizador] },
         loadComponent: () =>
@@ -76,6 +81,7 @@ export const routes: Routes = [
 
     {
         path: 'reportes',
+        title: 'Reportes · EntráYa',
         canActivate: [authGuard],
         data: { roles: [Roles.Administrador, Roles.Organizador] },
         loadComponent: () =>
@@ -83,6 +89,7 @@ export const routes: Routes = [
     },
     {
         path: 'usuarios',
+        title: 'Usuarios · EntráYa',
         canActivate: [authGuard],
         data: { roles: [Roles.Administrador] },
         loadComponent: () =>
@@ -90,6 +97,7 @@ export const routes: Routes = [
     },
     {
         path: 'categorias',
+        title: 'Categorías · EntráYa',
         canActivate: [authGuard],
         data: { roles: [Roles.Administrador] },
         loadComponent: () =>
@@ -97,6 +105,7 @@ export const routes: Routes = [
     },
     {
         path: 'lugares',
+        title: 'Lugares · EntráYa',
         canActivate: [authGuard],
         data: { roles: [Roles.Administrador] },
         loadComponent: () =>
@@ -104,6 +113,7 @@ export const routes: Routes = [
     },
     {
         path: 'escanear',
+        title: 'Validar entradas · EntráYa',
         canActivate: [authGuard],
         data: { roles: [Roles.Organizador, Roles.Ayudante] },
         loadComponent: () =>
