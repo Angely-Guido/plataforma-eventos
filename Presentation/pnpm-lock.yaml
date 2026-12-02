@@ -196,6 +196,9 @@ importers:
       '@capacitor/android':
         specifier: ^8.6.3
         version: 8.6.3(@capacitor/core@8.6.3)
+      '@capacitor/barcode-scanner':
+        specifier: 3.1.5
+        version: 3.1.5(@capacitor/core@8.6.3)
       '@capacitor/core':
         specifier: ^8.6.3
         version: 8.6.3
@@ -495,6 +498,11 @@ packages:
     resolution: {integrity: sha512-hTRLGYBUr7UoFSvn+1dnTwgPV7q0FgcTAVA6Y2i0wYzEkq3vR3oSaIs6ERO8WiqeIAupbbL74iG3OwM7BA1bcQ==}
     peerDependencies:
       '@capacitor/core': ^8.6.0
+
+  '@capacitor/barcode-scanner@3.1.5':
+    resolution: {integrity: sha512-OV3M+J6Af1b+hVz6xz3p29mrGdEumYQdh3XNnoJ1uN7jb4ieteLQKEv2V9s1TCjJ128KxqkYafLIGgcbU5Rf8g==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@capacitor/cli@8.6.3':
     resolution: {integrity: sha512-HBZ5mb9CNv5TzEW+vjB3aWKi7JIZRb7ExxsVaH/OLd19qXlarWxc2vUXAKtM6Zl2LmTb/rX8hN1q1BvwO7gb7w==}
@@ -2127,6 +2135,9 @@ packages:
     resolution: {integrity: sha512-UikN5yr7xsCDAq87Or5or0PAlD3HJJOKVzM05az588WnpDJ4Ux7a2A53Qi6gofGg2/EtvF/H4hCi/TXfCW4Y6w==}
     engines: {node: ^22.13.0 || >=24.0.0}
 
+  html5-qrcode@2.3.8:
+    resolution: {integrity: sha512-jsr4vafJhwoLVEDW3n1KvPnCCXWaQfRng0/EEYk1vNcQGcG/htAdhJX0be8YyqMoSz7+hZvOZSTAepsabiuhiQ==}
+
   htmlparser2@12.0.0:
     resolution: {integrity: sha512-Tz7u1i95/g2x2jz81+x0FBVhBhY5aRTvD3tXXdFaljuNdzDLJ8UGNRrTcj2cgQvAg3iW/h77Fz15nLW0L0CrZw==}
     engines: {node: '>=20.19.0'}
@@ -3438,6 +3449,11 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.6.3
 
+  '@capacitor/barcode-scanner@3.1.5(@capacitor/core@8.6.3)':
+    dependencies:
+      '@capacitor/core': 8.6.3
+      html5-qrcode: 2.3.8
+
   '@capacitor/cli@8.6.3(supports-color@8.1.1)':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8(supports-color@8.1.1)
@@ -4708,6 +4724,8 @@ snapshots:
       '@exodus/bytes': 1.16.0
     transitivePeerDependencies:
       - '@noble/hashes'
+
+  html5-qrcode@2.3.8: {}
 
   htmlparser2@12.0.0:
     dependencies:

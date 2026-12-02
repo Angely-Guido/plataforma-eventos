@@ -77,6 +77,12 @@ const OPCIONES: OpcionMenu[] = [
     ruta: '/lugares',
     roles: [Roles.Administrador],
   },
+  {
+    etiqueta: 'Validar entradas',
+    icono: 'qr_code_scanner',
+    ruta: '/escanear',
+    roles: [Roles.Organizador, Roles.Ayudante],
+  },
 ];
 
 @Component({

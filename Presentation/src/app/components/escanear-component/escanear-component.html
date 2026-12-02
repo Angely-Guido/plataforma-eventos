@@ -1,0 +1,54 @@
+<section class="mx-auto max-w-[640px] px-4 pt-6 pb-14" aria-labelledby="titulo-escanear">
+    <h1 id="titulo-escanear" class="m-0 text-[32px] font-medium text-imperial">Validar entradas</h1>
+    <p class="m-0 mt-2 text-secundario">Elija el evento y escanee el código QR de cada entrada.</p>
+
+    @if (errorCarga()) {
+    <p class="mt-4 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ errorCarga() }}</p>
+    }
+
+    <div class="mt-5 grid gap-4 rounded-xl border border-lavanda/40 bg-white p-4">
+        <div class="grid gap-1">
+            <label for="evento" class="font-medium text-imperial">Evento</label>
+            <select id="evento" class="h-12 rounded-xl border border-lavanda bg-white px-3"
+                (change)="elegirEvento($any($event.target).value)">
+                <option value="0">Elija un evento</option>
+                @for (e of eventos(); track e.id_evento) {
+                <option [value]="e.id_evento">{{ e.titulo }} — {{ e.lugar }}</option>
+                }
+            </select>
+            @if (eventos().length === 0 && !errorCarga()) {
+            <p class="m-0 text-sm text-secundario">No hay eventos publicados para validar.</p>
+            }
+        </div>
+
+        <button matButton="filled" type="button" (click)="escanear()" [disabled]="idEvento() === 0 || validando()"
+            class="h-14">
+            <mat-icon fontSet="material-symbols-outlined">qr_code_scanner</mat-icon>
+            {{ validando() ? 'Validando…' : 'Escanear entrada' }}
+        </button>
+    </div>
+
+    @if (resultado(); as r) {
+    <div class="mt-4 rounded-xl p-5 text-center" [class]="r.ok ? 'bg-[#E3F1E4] text-[#1B5E20]' : 'bg-[#F9DEDC] text-error'"
+        [attr.role]="r.ok ? 'status' : 'alert'">
+        <mat-icon fontSet="material-symbols-outlined" class="mb-2 size-12! text-5xl!">
+            {{ r.ok ? 'check_circle' : 'cancel' }}
+        </mat-icon>
+        <p class="m-0 text-lg font-medium">{{ r.mensaje }}</p>
+    </div>
+    }
+
+    <details class="mt-6 rounded-xl border border-lavanda/40 bg-white p-4">
+        <summary class="cursor-pointer font-medium text-imperial">Escribir el código a mano</summary>
+        <div class="mt-3 grid gap-2">
+            <label for="codigo" class="text-sm text-secundario">Código de 32 caracteres</label>
+            <input id="codigo" type="text" autocomplete="off" autocapitalize="off"
+                class="h-12 rounded-xl border border-lavanda px-3 font-mono" [value]="codigoManual()"
+                (input)="codigoManual.set($any($event.target).value)" />
+            <button matButton type="button" (click)="validarManual()"
+                [disabled]="idEvento() === 0 || codigoManual().trim() === '' || validando()">
+                Validar código
+            </button>
+        </div>
+    </details>
+</section>

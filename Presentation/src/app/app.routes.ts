@@ -103,6 +103,13 @@ export const routes: Routes = [
             import('./components/lugares-component/lugares-component').then((m) => m.LugaresComponent),
     },
     {
+        path: 'escanear',
+        canActivate: [authGuard],
+        data: { roles: [Roles.Organizador, Roles.Ayudante] },
+        loadComponent: () =>
+            import('./components/escanear-component/escanear-component').then((m) => m.EscanearComponent),
+    },
+    {
         path: 'error403',
         loadComponent: () =>
             import('./components/error403-component/error403-component').then((m) => m.Error403Component),
