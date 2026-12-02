@@ -1,0 +1,160 @@
+<section class="mx-auto max-w-[1150px] px-4 pt-6 pb-14" aria-labelledby="titulo-mis-eventos">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h1 id="titulo-mis-eventos" class="m-0 text-[32px] font-medium text-imperial">Mis eventos</h1>
+        @if (esOrganizador()) {
+        <button matButton="filled" type="button" (click)="abrirFormulario()" class="w-full sm:w-auto">
+            <mat-icon fontSet="material-symbols-outlined">add</mat-icon> Nuevo evento
+        </button>
+        }
+    </div>
+
+    @if (mensaje()) {
+    <p class="mb-4 rounded-xl bg-[#E3F1E4] p-3 font-medium text-[#1B5E20]" role="status">{{ mensaje() }}</p>
+    }
+    @if (mensajeError()) {
+    <p class="mb-4 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+    }
+
+    @if (pendiente(); as p) {
+    <div class="mb-4 rounded-xl border border-lavanda bg-white p-4" role="alertdialog" aria-labelledby="titulo-confirmar">
+        <p id="titulo-confirmar" class="m-0 font-medium text-imperial">
+            {{ p.accion === 'publicar' ? '¿Publicar' : p.accion === 'cancelar' ? '¿Cancelar' : '¿Borrar' }} "{{ p.evento.titulo }}"?
+        </p>
+        <p class="m-0 mt-1 text-sm text-secundario">{{ textos[p.accion].pregunta }}</p>
+        <div class="mt-3 flex flex-wrap justify-end gap-2">
+            <button matButton type="button" (click)="pendiente.set(null)" [disabled]="procesando()">Volver</button>
+            <button matButton="filled" type="button" (click)="confirmar()" [disabled]="procesando()"
+                [class.bg-error!]="p.accion !== 'publicar'">
+                {{ procesando() ? 'Procesando…' : textos[p.accion].boton }}
+            </button>
+        </div>
+    </div>
+    }
+
+    <ng-template #chip let-e>
+        @switch (estadoVisible(e)) {
+        @case ('borrador') { <span class="rounded-lg bg-[#E6E1E5] px-2.5 py-1 text-xs font-medium text-[#49454F]">Borrador</span> }
+        @case ('publicado') { <span class="rounded-lg bg-amatista px-2.5 py-1 text-xs font-medium text-white">Publicado</span> }
+        @case ('cancelado') { <span class="rounded-lg bg-[#F9DEDC] px-2.5 py-1 text-xs font-medium text-error">Cancelado</span> }
+        @case ('finalizado') { <span class="rounded-lg bg-[#49454F] px-2.5 py-1 text-xs font-medium text-white">Finalizado</span> }
+        }
+    </ng-template>
+
+    @if (srvEventos.misEventos.isLoading() && eventos().length === 0) {
+    <p aria-live="polite" class="text-secundario">Cargando sus eventos…</p>
+    } @else if (errorCarga()) {
+    <p class="rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ errorCarga() }}</p>
+    } @else if (eventos().length === 0) {
+    <p class="text-secundario">{{ esOrganizador() ? 'Todavía no ha creado eventos.' : 'No tiene eventos asignados.' }}</p>
+    } @else {
+
+    <!-- Escritorio: tabla -->
+    <div class="hidden overflow-x-auto rounded-xl border border-lavanda/40 bg-white md:block">
+        <table class="w-full border-collapse text-sm">
+            <caption class="sr-only">Mis eventos</caption>
+            <thead>
+                <tr class="border-b border-lavanda/60 text-left text-secundario">
+                    <th scope="col" class="h-14 px-4 font-medium">Título</th>
+                    <th scope="col" class="h-14 px-4 font-medium">Inicio</th>
+                    <th scope="col" class="h-14 px-4 font-medium">Fin</th>
+                    <th scope="col" class="h-14 px-4 font-medium">Estado</th>
+                    @if (esOrganizador()) { <th scope="col" class="h-14 px-4 text-right font-medium">Acciones</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @for (e of eventos(); track e.id_evento) {
+                <tr class="border-b border-lavanda/30 last:border-b-0 hover:bg-orquidea/10">
+                    <td class="px-4 py-2 font-medium text-imperial">
+                        <a [routerLink]="['/eventos', e.id_evento]" class="text-imperial hover:underline">{{ e.titulo }}</a>
+                    </td>
+                    <td class="px-4 py-2 whitespace-nowrap">{{ e.fecha_inicio | date: 'dd/MM/yyyy HH:mm' }}</td>
+                    <td class="px-4 py-2 whitespace-nowrap">{{ e.fecha_fin | date: 'dd/MM/yyyy HH:mm' }}</td>
+                    <td class="px-4 py-2"><ng-container *ngTemplateOutlet="chip; context: { $implicit: e }" /></td>
+                    @if (esOrganizador()) {
+                    <td class="px-4 py-2">
+                        <div class="flex justify-end gap-0.5">
+                            @if (puedeEditar(e)) {
+                                <button matIconButton type="button" (click)="abrirFormulario(e)" matTooltip="Editar" aria-label="Editar {{ e.titulo }}">
+                                    <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                                </button>
+                            }
+                            <a matIconButton [routerLink]="['/mis-eventos', e.id_evento, 'tipos']" matTooltip="Tipos de entrada" aria-label="Tipos de entrada de {{ e.titulo }}">
+                                <mat-icon fontSet="material-symbols-outlined">confirmation_number</mat-icon>
+                            </a>
+                            @if (puedePublicar(e)) {
+                            <button matIconButton type="button" (click)="pedir('publicar', e)" matTooltip="Publicar" aria-label="Publicar {{ e.titulo }}">
+                                <mat-icon fontSet="material-symbols-outlined">publish</mat-icon>
+                            </button>
+                            }
+                            @if (puedeCancelar(e)) {
+                            <button matIconButton type="button" (click)="pedir('cancelar', e)" matTooltip="Cancelar evento" aria-label="Cancelar {{ e.titulo }}">
+                                <mat-icon fontSet="material-symbols-outlined">event_busy</mat-icon>
+                            </button>
+                            }
+                            @if (puedeEliminar(e)) {
+                            <button matIconButton type="button" class="text-error!" (click)="pedir('eliminar', e)" matTooltip="Borrar" aria-label="Borrar {{ e.titulo }}">
+                                <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+                            </button>
+                            }
+                        </div>
+                    </td>
+                    }
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Teléfono: tarjetas -->
+    <ul class="m-0 grid list-none gap-3 p-0 md:hidden">
+        @for (e of eventos(); track e.id_evento) {
+        <li>
+            <mat-card appearance="outlined" class="relative grid! gap-1.5 p-4">
+                <h2 class="m-0 pr-10 text-[17px] font-medium text-imperial">
+                    <a [routerLink]="['/eventos', e.id_evento]" class="text-imperial">{{ e.titulo }}</a>
+                </h2>
+                <p class="m-0 text-sm text-secundario">{{ e.fecha_inicio | date: 'dd/MM/yyyy HH:mm' }} – {{ e.fecha_fin | date: 'dd/MM/yyyy HH:mm' }}</p>
+                <div><ng-container *ngTemplateOutlet="chip; context: { $implicit: e }" /></div>
+
+                @if (esOrganizador()) {
+                <button matIconButton type="button" class="absolute! top-2 right-1" [matMenuTriggerFor]="menu" aria-label="Acciones de {{ e.titulo }}">
+                    <mat-icon fontSet="material-symbols-outlined">more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                    @if (puedeEditar(e)) {
+                        <button mat-menu-item type="button" (click)="abrirFormulario(e)">
+                            <mat-icon fontSet="material-symbols-outlined">edit</mat-icon> Editar
+                        </button>
+                    }
+                    <a mat-menu-item [routerLink]="['/mis-eventos', e.id_evento, 'tipos']">
+                        <mat-icon fontSet="material-symbols-outlined">confirmation_number</mat-icon> Tipos de entrada
+                    </a>
+                    @if (puedePublicar(e)) {
+                    <button mat-menu-item type="button" (click)="pedir('publicar', e)">
+                        <mat-icon fontSet="material-symbols-outlined">publish</mat-icon> Publicar
+                    </button>
+                    }
+                    @if (puedeCancelar(e)) {
+                    <button mat-menu-item type="button" (click)="pedir('cancelar', e)">
+                        <mat-icon fontSet="material-symbols-outlined">event_busy</mat-icon> Cancelar evento
+                    </button>
+                    }
+                    @if (puedeEliminar(e)) {
+                    <button mat-menu-item type="button" class="text-error!" (click)="pedir('eliminar', e)">
+                        <mat-icon fontSet="material-symbols-outlined" class="text-error!">delete</mat-icon> Borrar
+                    </button>
+                    }
+                </mat-menu>
+                }
+            </mat-card>
+        </li>
+        }
+    </ul>
+
+    <nav class="mt-6 flex items-center justify-center gap-3 text-sm text-secundario" aria-label="Paginación">
+        <button matButton type="button" [disabled]="pagina() <= 1" (click)="cargar(pagina() - 1)">Anterior</button>
+        <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
+        <button matButton type="button" [disabled]="pagina() >= totalPaginas()" (click)="cargar(pagina() + 1)">Siguiente</button>
+    </nav>
+    }
+</section>

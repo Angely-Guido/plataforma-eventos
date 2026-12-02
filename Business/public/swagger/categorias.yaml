@@ -1,0 +1,105 @@
+# Rutas de categorías. Se conectan desde openapi.yaml con $ref.
+
+lista:
+  get:
+    tags: [Categorías]
+    summary: Listar categorías
+    description: Cualquier usuario con sesión. Ordenadas por nombre.
+    security:
+      - bearerAuth: []
+    parameters:
+      - { name: pagina, in: query, schema: { type: integer, default: 1 } }
+      - { name: limite, in: query, schema: { type: integer, default: 10, maximum: 100 } }
+    responses:
+      '200':
+        description: Lista paginada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data:
+                  type: object
+                  properties:
+                    items:
+                      type: array
+                      items: { $ref: 'openapi.yaml#/components/schemas/Categoria' }
+                    total: { type: integer, example: 5 }
+                    pagina: { type: integer, example: 1 }
+                    limite: { type: integer, example: 10 }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+  post:
+    tags: [Categorías]
+    summary: Crear categoría (Administrador)
+    description: El nombre no se puede repetir (409).
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/CategoriaEntrada' }
+    responses:
+      '201':
+        description: Categoría creada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/Categoria' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+item:
+  parameters:
+    - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+  put:
+    tags: [Categorías]
+    summary: Editar categoría (Administrador)
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/CategoriaEntrada' }
+    responses:
+      '200':
+        description: Categoría actualizada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/Categoria' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+  delete:
+    tags: [Categorías]
+    summary: Borrar categoría (Administrador)
+    description: Solo si ningún evento la usa (409).
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Categoría borrada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { type: object, nullable: true, example: null }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }

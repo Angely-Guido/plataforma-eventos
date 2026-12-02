@@ -1,0 +1,47 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold">{{ titulo }}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <form id="frmLugar" [formRoot]="frmLugar" class="grid gap-1 py-2">
+
+        <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput type="text" autocomplete="off" [formField]="frmLugar.nombre" />
+            @if (frmLugar.nombre().touched() && frmLugar.nombre().invalid()) {
+            @for (error of frmLugar.nombre().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Dirección</mat-label>
+            <input matInput type="text" autocomplete="off" [formField]="frmLugar.direccion" />
+            @if (frmLugar.direccion().touched() && frmLugar.direccion().invalid()) {
+            @for (error of frmLugar.direccion().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Capacidad</mat-label>
+            <input matInput type="text" inputmode="numeric" autocomplete="off" [formField]="frmLugar.capacidad" />
+            <mat-hint>Cantidad máxima de personas.</mat-hint>
+            @if (frmLugar.capacidad().touched() && frmLugar.capacidad().invalid()) {
+            @for (error of frmLugar.capacidad().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        @if (mensajeError()) {
+        <p class="m-0 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+        }
+    </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button matButton type="button" [mat-dialog-close]="false" [disabled]="enviando()">Cancelar</button>
+    <button matButton="filled" type="submit" form="frmLugar" [disabled]="frmLugar().invalid() || enviando()">
+        {{ enviando() ? 'Guardando…' : 'Guardar' }}
+    </button>
+</mat-dialog-actions>

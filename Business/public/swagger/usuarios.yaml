@@ -1,0 +1,207 @@
+# Rutas de usuarios (solo Administrador). Se conectan desde openapi.yaml con $ref.
+
+usuarios:
+  get:
+    tags: [Usuarios]
+    summary: Listar usuarios (Administrador)
+    description: Lista paginada de todos los usuarios, activos e inactivos. Nunca devuelve la contraseña ni el refresh token.
+    security:
+      - bearerAuth: []
+    parameters:
+      - { name: pagina, in: query, schema: { type: integer, default: 1 } }
+      - { name: limite, in: query, schema: { type: integer, default: 10, maximum: 100 } }
+    responses:
+      '200':
+        description: Lista paginada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/PaginaUsuarios' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+  post:
+    tags: [Usuarios]
+    summary: Crear usuario (Administrador)
+    description: |
+      Crea cuentas de **Organizador** (`id_rol` 2) o **Ayudante** (`id_rol` 3).
+      Los clientes se registran solos en `/auth/register` (RN-01).
+      La cuenta nace activa y la contraseña se guarda con `password_hash`.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/UsuarioNuevo' }
+    responses:
+      '201':
+        description: Usuario creado
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/UsuarioAdmin' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+usuario:
+  parameters:
+    - { name: id, in: path, required: true, schema: { type: integer, example: 4 } }
+  get:
+    tags: [Usuarios]
+    summary: Ver un usuario (Administrador)
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Datos del usuario
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/UsuarioAdmin' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+  put:
+    tags: [Usuarios]
+    summary: Editar usuario (Administrador)
+    description: Cambia nombre, apellidos y correo. **El rol no se edita** (RN-20); si se envía, se ignora.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/UsuarioEdicion' }
+    responses:
+      '200':
+        description: Usuario actualizado
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/UsuarioAdmin' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+estado:
+  parameters:
+    - { name: id, in: path, required: true, schema: { type: integer, example: 4 } }
+  patch:
+    tags: [Usuarios]
+    summary: Activar o desactivar usuario (Administrador)
+    description: |
+      Los usuarios no se borran: se desactivan (RN-16).
+      Al desactivar, se borra su refresh token, así que pierde la sesión cuando vence el access token.
+      Un administrador no puede desactivarse a sí mismo (409).
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [activo]
+            properties:
+              activo: { type: boolean, description: 'true o false (booleano, no texto)', example: false }
+    responses:
+      '200':
+        description: Estado actualizado
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/UsuarioAdmin' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+contrasenaPropia:
+  patch:
+    tags: [Usuarios]
+    summary: Cambiar la propia contraseña (cualquier rol)
+    description: |
+      El usuario se identifica con el token. Envía la contraseña actual, la nueva y la confirmación.
+      La nueva debe tener entre 8 y 64 caracteres, con mayúscula, minúscula y número, y ser distinta de la actual.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [actual, nueva, confirmacion]
+            properties:
+              actual: { type: string, example: '1234' }
+              nueva: { type: string, example: 'Nueva2026' }
+              confirmacion: { type: string, example: 'Nueva2026' }
+    responses:
+      '200':
+        description: Contraseña actualizada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { type: object, nullable: true, example: null }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+contrasena:
+  parameters:
+    - { name: id, in: path, required: true, schema: { type: integer, example: 4 } }
+  patch:
+    tags: [Usuarios]
+    summary: Restablecer la contraseña de un usuario (Administrador)
+    description: |
+      Asigna una contraseña temporal y borra el refresh token del usuario, que debe iniciar sesión de nuevo.
+      Un administrador no puede usarla sobre sí mismo (409); para eso está el cambio de la propia contraseña.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [nueva]
+            properties:
+              nueva: { type: string, example: 'Temporal2026' }
+    responses:
+      '200':
+        description: Contraseña restablecida
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { type: object, nullable: true, example: null }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }

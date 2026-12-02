@@ -1,0 +1,110 @@
+<section class="mx-auto max-w-[1150px] px-4 pt-4 pb-14" aria-labelledby="titulo-tipos">
+    <a matButton routerLink="/mis-eventos" class="-ml-3 mb-2">
+        <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Mis eventos
+    </a>
+
+    @if (srvEventos.eventoPorId.isLoading() && !evento()) {
+    <p aria-live="polite" class="text-secundario">Cargando…</p>
+    } @else if (errorCarga()) {
+    <p class="rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ errorCarga() }}</p>
+    } @else if (evento(); as ev) {
+
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 id="titulo-tipos" class="m-0 text-[32px] font-medium text-imperial">Tipos de entrada</h1>
+            <p class="m-0 mt-1 text-secundario">{{ ev.titulo }}</p>
+        </div>
+        @if (editable()) {
+        <button matButton="filled" type="button" (click)="abrirFormulario()" class="w-full sm:w-auto">
+            <mat-icon fontSet="material-symbols-outlined">add</mat-icon> Agregar tipo
+        </button>
+        }
+    </div>
+
+    @if (!esDueno()) {
+    <p class="mb-4 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="status">Solo el organizador de este evento puede gestionar sus tipos de entrada.</p>
+    } @else if (!editable()) {
+    <p class="mb-4 rounded-xl bg-[#E6E1E5] p-3 font-medium text-[#49454F]" role="status">
+        Este evento está {{ ev.estado === 'cancelado' ? 'cancelado' : 'finalizado' }}: sus tipos de entrada ya no se pueden modificar.
+    </p>
+    }
+
+    <!-- Barra de capacidad (RN-06) -->
+    <div class="mb-4 rounded-xl border border-lavanda/40 bg-white px-5 py-4">
+        <div class="mb-2 flex flex-wrap justify-between gap-3 text-sm">
+            <span>Cupos asignados: <b class="font-medium text-imperial">{{ asignados() }} de {{ capacidad() }}</b></span>
+            <span class="text-secundario">{{ ev.lugar }}</span>
+        </div>
+        <div class="h-2 overflow-hidden rounded bg-orquidea/45" role="progressbar" aria-label="Cupos asignados"
+            [attr.aria-valuenow]="asignados()" aria-valuemin="0" [attr.aria-valuemax]="capacidad()">
+            <div class="h-full rounded bg-amatista" [style.width.%]="porcentaje()"></div>
+        </div>
+    </div>
+
+    @if (mensaje()) {
+    <p class="mb-4 rounded-xl bg-[#E3F1E4] p-3 font-medium text-[#1B5E20]" role="status">{{ mensaje() }}</p>
+    }
+    @if (mensajeError()) {
+    <p class="mb-4 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+    }
+
+    @if (pendiente(); as p) {
+    <div class="mb-4 rounded-xl border border-lavanda bg-white p-4" role="alertdialog" aria-labelledby="titulo-borrar">
+        <p id="titulo-borrar" class="m-0 font-medium text-imperial">¿Borrar "{{ p.nombre }}"?</p>
+        <p class="m-0 mt-1 text-sm text-secundario">Solo se puede si nunca tuvo entradas, ni siquiera canceladas.</p>
+        <div class="mt-3 flex flex-wrap justify-end gap-2">
+            <button matButton type="button" (click)="pendiente.set(null)" [disabled]="procesando()">Volver</button>
+            <button matButton="filled" type="button" class="bg-error!" (click)="confirmarEliminar()" [disabled]="procesando()">
+                {{ procesando() ? 'Borrando…' : 'Sí, borrar' }}
+            </button>
+        </div>
+    </div>
+    }
+
+    @if (tipos().length === 0) {
+    <p class="text-secundario">Este evento todavía no tiene tipos de entrada.</p>
+    } @else {
+    <div class="overflow-x-auto rounded-xl border border-lavanda/40 bg-white">
+        <table class="w-full min-w-[560px] border-collapse text-sm">
+            <caption class="sr-only">Tipos de entrada de {{ ev.titulo }}</caption>
+            <thead>
+                <tr class="border-b border-lavanda/60 text-left text-secundario">
+                    <th scope="col" class="h-14 px-4 font-medium">Nombre</th>
+                    <th scope="col" class="h-14 px-4 text-right font-medium">Precio</th>
+                    <th scope="col" class="h-14 px-4 text-right font-medium">Cupo</th>
+                    <th scope="col" class="h-14 px-4 text-right font-medium">Vendidas</th>
+                    <th scope="col" class="h-14 px-4 text-right font-medium">Disponibles</th>
+                    @if (editable()) { <th scope="col" class="h-14 px-4 text-right font-medium">Acciones</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @for (t of tipos(); track t.id_tipo_entrada) {
+                <tr class="border-b border-lavanda/30 last:border-b-0 hover:bg-orquidea/10">
+                    <td class="px-4 py-2 font-medium text-imperial">{{ t.nombre }}</td>
+                    <td class="px-4 py-2 text-right whitespace-nowrap tabular-nums">{{ precio(t.precio) }}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{{ t.cupo }}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{{ t.vendidas }}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{{ t.disponibles }}</td>
+                    @if (editable()) {
+                    <td class="px-4 py-2">
+                        <div class="flex justify-end gap-0.5">
+                            <button matIconButton type="button" (click)="abrirFormulario(t)" matTooltip="Editar" aria-label="Editar {{ t.nombre }}">
+                                <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                            </button>
+                            <span [matTooltip]="t.vendidas > 0 ? 'Tiene entradas vendidas' : 'Borrar'">
+                                <button matIconButton type="button" class="text-error!" (click)="pedirEliminar(t)"
+                                    [disabled]="t.vendidas > 0" aria-label="Borrar {{ t.nombre }}">
+                                    <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+                                </button>
+                            </span>
+                        </div>
+                    </td>
+                    }
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+    }
+</section>

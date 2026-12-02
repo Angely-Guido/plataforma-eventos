@@ -1,0 +1,49 @@
+<div class="flex h-dvh flex-col">
+    @if (srvAuth.usuario(); as usuario) {
+    <mat-toolbar class="gap-2 [--mat-toolbar-container-background-color:var(--color-imperial)] [--mat-toolbar-container-text-color:white]">
+        <button matIconButton type="button" aria-label="Abrir o cerrar menú" class="[--mat-icon-button-icon-color:white]" (click)="menu.toggle()">
+            <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
+        </button>
+        <a routerLink="/home" class="flex items-center">
+            <img src="img/logo.png" alt="EntráYa, ir al inicio" class="h-12 w-auto" />
+        </a>
+        <span class="flex-1"></span>
+        <span class="hidden text-sm sm:inline">{{ usuario.nombre }} ({{ usuario.rol }})</span>
+        <button matIconButton type="button" aria-label="Cambiar contraseña" title="Cambiar contraseña" class="[--mat-icon-button-icon-color:white]"
+            (click)="menu.close(); abrirCambioContrasena()">
+            <mat-icon fontSet="material-symbols-outlined">key</mat-icon>
+        </button>
+        <button matIconButton type="button" aria-label="Cerrar sesión" title="Cerrar sesión" class="[--mat-icon-button-icon-color:white]"
+            (click)="menu.close(); srvAuth.cerrarSesion()">
+            <mat-icon fontSet="material-symbols-outlined">logout</mat-icon>
+        </button>
+    </mat-toolbar>
+    }
+
+    <mat-sidenav-container class="flex-1">
+        <mat-sidenav #menu mode="over" class="w-64!">
+            <mat-nav-list>
+                @for (opcion of opciones(); track opcion.ruta) {
+                <a mat-list-item [routerLink]="opcion.ruta" routerLinkActive #activo="routerLinkActive"
+                    [activated]="activo.isActive" (click)="menu.close()">
+                    <mat-icon matListItemIcon fontSet="material-symbols-outlined">{{ opcion.icono }}</mat-icon>
+                    <span matListItemTitle>{{ opcion.etiqueta }}</span>
+                </a>
+                }
+            </mat-nav-list>
+        </mat-sidenav>
+
+        <mat-sidenav-content>
+            <div class="flex min-h-full flex-col">
+                <main class="flex-1">
+                    <router-outlet />
+                </main>
+                @if (srvAuth.usuario()) {
+                <footer class="border-t-2 border-orquidea bg-perla px-4 py-3 text-center text-sm text-secundario">
+                    © 2026 EntráYa · Proyecto IF0009 · UCR, Sede del Caribe
+                </footer>
+                }
+            </div>
+        </mat-sidenav-content>
+    </mat-sidenav-container>
+</div>

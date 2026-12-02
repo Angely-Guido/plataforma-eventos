@@ -1,0 +1,145 @@
+<section class="mx-auto max-w-[1150px] px-4 pt-4 pb-14">
+    <a matButton routerLink="/catalogo" class="-ml-3 mb-2">
+        <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon>
+        Eventos
+    </a>
+
+    @if (srvEventos.eventoPorId.isLoading()) {
+    <p aria-live="polite" class="text-secundario">Cargando evento…</p>
+    } @else if (errorCarga()) {
+    <p class="rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ errorCarga() }}</p>
+    } @else if (evento(); as ev) {
+    <div class="grid gap-8 lg:grid-cols-[3fr_2fr]">
+
+        <article>
+            @if (srvEventos.urlBanner(ev.imagen_banner); as banner) {
+            <img [src]="banner" [alt]="'Banner de ' + ev.titulo" class="aspect-video w-full rounded-xl object-cover" />
+            } @else {
+            <div class="grid aspect-video place-items-center rounded-xl bg-amatista" aria-hidden="true">
+                <mat-icon fontSet="material-symbols-outlined" class="h-16! w-16! text-[64px]! text-orquidea!">confirmation_number</mat-icon>
+            </div>
+            }
+
+            <h1 class="mt-5 mb-2 text-[32px] leading-tight font-medium text-imperial">{{ ev.titulo }}</h1>
+            <span class="rounded-lg bg-orquidea/45 px-2.5 py-0.5 text-xs font-medium text-imperial">{{ ev.categoria }}</span>
+
+            <dl class="mt-5 grid gap-3 border-y border-lavanda/45 py-4">
+                <div class="grid gap-1 sm:grid-cols-[120px_1fr] sm:gap-2">
+                    <dt class="flex items-center gap-2 text-sm text-secundario">
+                        <mat-icon fontSet="material-symbols-outlined" class="text-amatista!" aria-hidden="true">event</mat-icon>Inicio
+                    </dt>
+                    <dd class="m-0 font-medium">{{ ev.fecha_inicio | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                </div>
+                <div class="grid gap-1 sm:grid-cols-[120px_1fr] sm:gap-2">
+                    <dt class="flex items-center gap-2 text-sm text-secundario">
+                        <mat-icon fontSet="material-symbols-outlined" class="text-amatista!" aria-hidden="true">event_available</mat-icon>Fin
+                    </dt>
+                    <dd class="m-0 font-medium">{{ ev.fecha_fin | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                </div>
+                <div class="grid gap-1 sm:grid-cols-[120px_1fr] sm:gap-2">
+                    <dt class="flex items-center gap-2 text-sm text-secundario">
+                        <mat-icon fontSet="material-symbols-outlined" class="text-amatista!" aria-hidden="true">location_on</mat-icon>Lugar
+                    </dt>
+                    <dd class="m-0 font-medium">{{ ev.lugar }} · {{ ev.capacidad }} personas</dd>
+                </div>
+            </dl>
+
+            @if (ev.descripcion) {
+            <h2 class="mt-5 mb-1.5 text-base font-medium text-imperial">Descripción</h2>
+            <p class="m-0 whitespace-pre-line">{{ ev.descripcion }}</p>
+            }
+        </article>
+
+        <aside class="self-start lg:sticky lg:top-4" aria-labelledby="titulo-compra">
+            <mat-card appearance="outlined" class="p-5">
+                <h2 id="titulo-compra" class="mb-3.5 text-[22px] font-medium text-imperial">
+                    {{ esCliente() ? 'Comprar entradas' : 'Precios' }}
+                </h2>
+
+                @if (ev.finalizado) {
+                <p class="m-0 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="status">Este evento ya finalizó.</p>
+                } @else if (comprada()) {
+                <p class="m-0 rounded-xl bg-[#E3F1E4] p-3 font-medium text-[#1B5E20]" role="status">
+                    ¡Listo! Compraste {{ comprada() }} {{ comprada() === 1 ? 'entrada' : 'entradas' }}.
+                </p>
+                <div class="mt-4 flex flex-col gap-2">
+                    <a matButton="filled" routerLink="/mis-entradas">Ver mis entradas</a>
+                    <button matButton type="button" (click)="comprada.set(0)">Comprar más</button>
+                </div>
+                } @else if (srvTipos.tipos.isLoading()) {
+                <p class="m-0 text-secundario" aria-live="polite">Cargando precios…</p>
+                } @else if (tipos().length === 0) {
+                <p class="m-0 text-secundario">Todavía no hay entradas a la venta.</p>
+                } @else if (!esCliente()) {
+                <ul class="m-0 list-none p-0">
+                    @for (tipo of tipos(); track tipo.id_tipo_entrada) {
+                    <li class="flex justify-between gap-3 border-b border-lavanda/35 py-3 last:border-b-0">
+                        <span>{{ tipo.nombre }}</span>
+                        <span class="font-medium text-imperial">{{ precio(tipo.precio) }}</span>
+                    </li>
+                    }
+                </ul>
+                } @else {
+                <fieldset class="m-0 grid gap-2 border-0 p-0">
+                    <legend class="mb-2 p-0 text-sm text-secundario">Elegí el tipo de entrada</legend>
+                    @for (tipo of tipos(); track tipo.id_tipo_entrada) {
+                    <label class="flex items-center gap-3 rounded-xl border p-3"
+                        [class.border-2]="idTipo() === tipo.id_tipo_entrada"
+                        [class.border-amatista]="idTipo() === tipo.id_tipo_entrada"
+                        [class.bg-[#C6B6DD33]]="idTipo() === tipo.id_tipo_entrada"
+                        [class.border-lavanda]="idTipo() !== tipo.id_tipo_entrada"
+                        [class.cursor-pointer]="tipo.disponibles > 0"
+                        [class.cursor-not-allowed]="tipo.disponibles === 0"
+                        [class.opacity-50]="tipo.disponibles === 0">
+                        <input type="radio" name="tipo" class="h-5 w-5 accent-amatista"
+                            [checked]="idTipo() === tipo.id_tipo_entrada"
+                            [disabled]="tipo.disponibles === 0"
+                            (change)="elegir(tipo.id_tipo_entrada)" />
+                        <span class="flex flex-col">
+                            <span class="font-medium">{{ tipo.nombre }}</span>
+                            <span class="text-[13px] text-secundario">
+                                {{ tipo.disponibles === 0 ? 'Agotado' : tipo.disponibles + ' disponibles' }}
+                            </span>
+                        </span>
+                        <span class="ml-auto font-medium whitespace-nowrap text-imperial">{{ precio(tipo.precio) }}</span>
+                    </label>
+                    }
+                </fieldset>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span id="lbl-cantidad" class="font-medium">Cantidad</span>
+                        <p class="m-0 text-[13px] text-secundario">Máximo {{ maximo }} por compra</p>
+                    </div>
+                    <div class="inline-flex items-center rounded-full border border-lavanda" role="group" aria-labelledby="lbl-cantidad">
+                        <button matIconButton type="button" aria-label="Quitar una entrada"
+                            [disabled]="!tipoElegido() || cantidad() <= 1" (click)="cambiarCantidad(-1)">
+                            <mat-icon fontSet="material-symbols-outlined">remove</mat-icon>
+                        </button>
+                        <output class="min-w-10 text-center text-lg font-medium" aria-live="polite">{{ cantidad() }}</output>
+                        <button matIconButton type="button" aria-label="Agregar una entrada"
+                            [disabled]="!tipoElegido() || cantidad() >= maxCantidad()" (click)="cambiarCantidad(1)">
+                            <mat-icon fontSet="material-symbols-outlined">add</mat-icon>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-4 mb-3.5 flex items-baseline justify-between border-t border-lavanda/45 pt-3.5">
+                    <span class="text-secundario">Total</span>
+                    <strong class="text-[30px] font-medium text-imperial">{{ precio(total()) }}</strong>
+                </div>
+
+                @if (mensajeError()) {
+                <p class="mb-3 rounded-xl bg-[#F9DEDC] p-3 text-sm font-medium text-error" role="alert">{{ mensajeError() }}</p>
+                }
+
+                <button matButton="filled" type="button" class="w-full"
+                    [disabled]="!tipoElegido() || comprando()" (click)="comprar()">
+                    {{ comprando() ? 'Comprando…' : 'Comprar' }}
+                </button>
+                }
+            </mat-card>
+        </aside>
+    </div>
+    }
+</section>

@@ -1,0 +1,61 @@
+<section class="mx-auto max-w-2xl p-4">
+    <mat-card>
+        <mat-card-header>
+            <mat-card-title>
+                <h1>Ayudantes</h1>
+            </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+            <mat-form-field appearance="outline" class="mt-2 w-full">
+                <mat-label>Evento</mat-label>
+                <mat-select [value]="idEvento()" (selectionChange)="elegirEvento($event.value)">
+                    @for (evento of eventos(); track evento.id_evento) {
+                    <mat-option [value]="evento.id_evento">{{ evento.titulo }} ({{ evento.estado }})</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            @if (mensajeError()) {
+            <p class="text-red-700" role="alert">{{ mensajeError() }}</p>
+            }
+
+            @if (idEvento() === null) {
+            <p>Elija un evento para ver sus ayudantes.</p>
+            } @else {
+            <h2>Asignados</h2>
+            <mat-list>
+                @for (ayudante of asignados(); track ayudante.id_usuario) {
+                <mat-list-item>
+                    <span matListItemTitle>{{ ayudante.nombre }} {{ ayudante.apellidos }}</span>
+                    <span matListItemLine>{{ ayudante.correo }}</span>
+                    <button matIconButton matListItemMeta type="button" [disabled]="cargando()"
+                        [attr.aria-label]="'Quitar a ' + ayudante.nombre" (click)="quitar(ayudante.id_usuario)">
+                        <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+                    </button>
+                </mat-list-item>
+                } @empty {
+                <mat-list-item>{{ cargando() ? 'Cargando...' : 'No hay ayudantes asignados.' }}</mat-list-item>
+                }
+            </mat-list>
+
+            <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-baseline">
+                <mat-form-field appearance="outline" class="flex-1">
+                    <mat-label>Ayudante</mat-label>
+                    <mat-select [value]="idAyudante()" (selectionChange)="idAyudante.set($event.value)">
+                        @for (ayudante of sinAsignar(); track ayudante.id_usuario) {
+                        <mat-option [value]="ayudante.id_usuario">
+                            {{ ayudante.nombre }} {{ ayudante.apellidos }}
+                        </mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+                <button matButton="filled" type="button" [disabled]="idAyudante() === null || cargando()"
+                    (click)="asignar()">
+                    Asignar
+                </button>
+            </div>
+            }
+        </mat-card-content>
+    </mat-card>
+</section>

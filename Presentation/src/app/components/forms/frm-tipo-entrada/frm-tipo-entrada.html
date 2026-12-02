@@ -1,0 +1,43 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold">{{ titulo }}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <form id="frmTipo" [formRoot]="frmTipo" class="grid gap-1 py-2">
+
+        <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput type="text" placeholder="General, VIP, Estudiante…" [formField]="frmTipo.nombre" />
+            @if (frmTipo.nombre().touched() && frmTipo.nombre().invalid()) {
+            @for (error of frmTipo.nombre().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Precio</mat-label>
+            <span matTextPrefix>₡&nbsp;</span>
+            <input matInput type="number" step="1" [formField]="frmTipo.precio" />
+            <mat-hint>0 = entrada gratis</mat-hint>
+            @if (frmTipo.precio().touched() && frmTipo.precio().invalid()) {
+            @for (error of frmTipo.precio().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Cupo</mat-label>
+            <input matInput type="number" step="1" [formField]="frmTipo.cupo" />
+            <mat-hint>Entre {{ minCupo }} y {{ maxCupo }}</mat-hint>
+            @if (frmTipo.cupo().touched() && frmTipo.cupo().invalid()) {
+            @for (error of frmTipo.cupo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+    </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button matButton type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button matButton="filled" type="submit" form="frmTipo" [disabled]="frmTipo().invalid()">Guardar</button>
+</mat-dialog-actions>

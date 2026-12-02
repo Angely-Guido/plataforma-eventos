@@ -1,0 +1,141 @@
+<section class="mx-auto max-w-[1150px] px-4 pt-6 pb-14" aria-labelledby="titulo-reportes">
+    <h1 id="titulo-reportes" class="mb-5 text-[32px] font-medium text-imperial">Reportes</h1>
+
+    @if (mensajeError()) {
+    <p class="mb-4 rounded-xl bg-[#F9DEDC] p-3 font-medium text-error" role="alert">{{ mensajeError() }}</p>
+    }
+
+    <mat-card appearance="outlined">
+        <mat-tab-group animationDuration="0ms" mat-stretch-tabs="false" mat-align-tabs="start">
+
+            <mat-tab label="Entradas por período">
+                <div class="p-4">
+                    <form [formRoot]="frmFiltro" class="flex flex-col gap-2 sm:flex-row sm:items-baseline">
+                        <mat-form-field appearance="outline">
+                            <mat-label>Desde</mat-label>
+                            <input matInput type="date" [formField]="frmFiltro.desde" />
+                        </mat-form-field>
+                        <mat-form-field appearance="outline">
+                            <mat-label>Hasta</mat-label>
+                            <input matInput type="date" [formField]="frmFiltro.hasta" />
+                            @if (frmFiltro.hasta().invalid()) {
+                            @for (error of frmFiltro.hasta().errors(); track error.kind) {
+                            <mat-error>{{ error.message }}</mat-error>
+                            }
+                            }
+                        </mat-form-field>
+                        <button matButton="filled" type="submit" [disabled]="frmFiltro().invalid()">Filtrar</button>
+                        <button matButton type="button" (click)="limpiarFiltro()">Limpiar</button>
+                        <span class="flex-1"></span>
+                        <button matButton type="button" [disabled]="periodo().length === 0" (click)="exportarPeriodo()">
+                            <mat-icon fontSet="material-symbols-outlined">download</mat-icon>
+                            Exportar CSV
+                        </button>
+                    </form>
+
+                    @if (filasPeriodo().length === 0) {
+                    <p class="text-secundario">No hay ventas en este período.</p>
+                    } @else {
+                    <ul class="m-0 mt-2 flex list-none flex-col gap-2 p-0">
+                        @for (fila of filasPeriodo(); track fila.fecha) {
+                        <li class="grid grid-cols-[6rem_1fr] items-center gap-3 sm:grid-cols-[6rem_1fr_13rem]">
+                            <span class="text-sm">{{ fila.fecha | date: 'dd/MM/yyyy' }}</span>
+                            <div class="h-4 rounded bg-perla" aria-hidden="true">
+                                <div class="h-4 rounded bg-amatista" [style.width.%]="fila.ancho"></div>
+                            </div>
+                            <span class="col-span-2 text-sm text-secundario sm:col-span-1">
+                                {{ fila.entradas }} {{ fila.entradas === 1 ? 'entrada' : 'entradas' }} · {{ dinero(fila.ingresos) }}
+                            </span>
+                        </li>
+                        }
+                    </ul>
+                    }
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Ingresos por evento">
+                <div class="p-4">
+                    <div class="mb-2 flex justify-end">
+                        <button matButton type="button" [disabled]="ingresos().length === 0" (click)="exportarIngresos()">
+                            <mat-icon fontSet="material-symbols-outlined">download</mat-icon>
+                            Exportar CSV
+                        </button>
+                    </div>
+                    @if (filasIngresos().length === 0) {
+                    <p class="text-secundario">Todavía no hay eventos con ventas.</p>
+                    } @else {
+                    <ul class="m-0 flex list-none flex-col gap-3 p-0">
+                        @for (fila of filasIngresos(); track fila.id_evento) {
+                        <li>
+                            <div class="flex justify-between gap-3 text-sm">
+                                <span class="font-medium text-imperial">{{ fila.titulo }}</span>
+                                <span class="text-secundario">{{ fila.entradas }} entradas · {{ dinero(fila.ingresos) }}</span>
+                            </div>
+                            <div class="mt-1 h-4 rounded bg-perla" aria-hidden="true">
+                                <div class="h-4 rounded bg-amatista" [style.width.%]="fila.ancho"></div>
+                            </div>
+                        </li>
+                        }
+                    </ul>
+                    }
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Ventas por tipo">
+                <div class="p-4">
+                    <div class="mb-2 flex justify-end">
+                        <button matButton type="button" [disabled]="ventas().length === 0" (click)="exportarVentas()">
+                            <mat-icon fontSet="material-symbols-outlined">download</mat-icon>
+                            Exportar CSV
+                        </button>
+                    </div>
+                    @if (filasVentas().length === 0) {
+                    <p class="text-secundario">Todavía no hay tipos de entrada para mostrar.</p>
+                    } @else {
+                    <ul class="m-0 flex list-none flex-col gap-3 p-0">
+                        @for (fila of filasVentas(); track fila.id_tipo_entrada) {
+                        <li>
+                            <div class="flex justify-between gap-3 text-sm">
+                                <span class="font-medium text-imperial">{{ fila.titulo }} · {{ fila.tipo }}</span>
+                                <span class="text-secundario">{{ fila.vendidas }} de {{ fila.cupo }} · {{ dinero(fila.ingresos) }}</span>
+                            </div>
+                            <div class="mt-1 h-4 rounded bg-perla" aria-hidden="true">
+                                <div class="h-4 rounded bg-amatista" [style.width.%]="fila.ancho"></div>
+                            </div>
+                        </li>
+                        }
+                    </ul>
+                    }
+                </div>
+            </mat-tab>
+
+            <mat-tab label="Asistencia">
+                <div class="p-4">
+                    <div class="mb-2 flex justify-end">
+                        <button matButton type="button" [disabled]="asistencia().length === 0" (click)="exportarAsistencia()">
+                            <mat-icon fontSet="material-symbols-outlined">download</mat-icon>
+                            Exportar CSV
+                        </button>
+                    </div>
+                    @if (filasAsistencia().length === 0) {
+                    <p class="text-secundario">Todavía no hay eventos que ya hayan empezado.</p>
+                    } @else {
+                    <ul class="m-0 flex list-none flex-col gap-3 p-0">
+                        @for (fila of filasAsistencia(); track fila.id_evento) {
+                        <li>
+                            <div class="flex justify-between gap-3 text-sm">
+                                <span class="font-medium text-imperial">{{ fila.titulo }}</span>
+                                <span class="text-secundario">{{ fila.asistentes }} de {{ fila.vendidas }} · {{ fila.tasa }} %</span>
+                            </div>
+                            <div class="mt-1 h-4 rounded bg-perla" aria-hidden="true">
+                                <div class="h-4 rounded bg-amatista" [style.width.%]="fila.ancho"></div>
+                            </div>
+                        </li>
+                        }
+                    </ul>
+                    }
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </mat-card>
+</section>

@@ -1,0 +1,120 @@
+# Rutas de entradas. Se conectan desde openapi.yaml con $ref.
+
+compra:
+  post:
+    tags: [Entradas]
+    summary: Comprar entradas (Cliente)
+    description: |
+      - Solo eventos **publicados** y no finalizados (RN-07).
+      - Entre 1 y 6 entradas por compra (RN-19).
+      - Sin sobreventa: la compra completa ocurre en una transacción que bloquea el tipo de entrada (RN-08).
+      - Cada entrada recibe un código aleatorio de 32 caracteres para el QR (RN-15).
+      - El cliente sale del token.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/CompraEntrada' }
+    responses:
+      '201':
+        description: Entradas creadas, una por cada unidad comprada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data:
+                  type: array
+                  items: { $ref: 'openapi.yaml#/components/schemas/Entrada' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+mias:
+  get:
+    tags: [Entradas]
+    summary: Mis entradas (Cliente)
+    description: Todas las entradas del cliente con sesión, confirmadas y canceladas, ordenadas por fecha del evento.
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Lista de entradas
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data:
+                  type: array
+                  items: { $ref: 'openapi.yaml#/components/schemas/Entrada' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+
+cancelar:
+  parameters:
+    - { name: id, in: path, required: true, description: Id de la entrada, schema: { type: integer, example: 1 } }
+  patch:
+    tags: [Entradas]
+    summary: Cancelar una entrada (Cliente dueño)
+    description: |
+      Solo una entrada **propia** y **confirmada** (RN-18), y hasta 3 días antes
+      del inicio del evento (RN-17). No hay devolución de dinero.
+      Si la entrada no es del cliente, responde 404 para no revelar que existe.
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Entrada cancelada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/Entrada' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+
+validar:
+  post:
+    tags: [Entradas]
+    summary: Validar entrada con el QR (Organizador dueño o Ayudante asignado)
+    description: |
+      Registra el ingreso (check-in) de una entrada.
+      - Solo el organizador del evento o un ayudante asignado (RN-11); si no, 403.
+      - El evento debe estar publicado y no finalizado (409).
+      - La entrada debe ser de ese evento, estar confirmada y no haberse usado (409).
+      - Se valida una sola vez: un solo UPDATE condicionado, así dos escaneos
+        simultáneos no pueden aceptar la misma entrada (RN-12, RN-13).
+      - El validador sale del token. El campo `error` viene listo para mostrarse en pantalla.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: 'openapi.yaml#/components/schemas/ValidacionEntrada' }
+    responses:
+      '200':
+        description: Entrada válida; se registró el ingreso
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/Entrada' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }

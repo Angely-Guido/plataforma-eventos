@@ -1,0 +1,14 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import 'tailwindcss';
+
+@theme {
+    --color-imperial: #2A123F;
+    --color-amatista: #4B1F6F;
+    --color-lavanda: #9C8CB9;
+    --color-orquidea: #C6B6DD;
+    --color-perla: #F1EDF7;
+    --color-tinta: #1C1B1F;
+    --color-secundario: #4A4458;
+    --color-error: #B3261E;
+}

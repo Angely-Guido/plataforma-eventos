@@ -1,0 +1,103 @@
+# Rutas de ayudantes (Organizador). Se conectan desde openapi.yaml con $ref.
+
+disponibles:
+  get:
+    tags: [Ayudantes]
+    summary: Listar ayudantes disponibles (Organizador)
+    description: Usuarios activos con rol Ayudante, ordenados por nombre. Sirve para elegir a quién asignar.
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Lista de ayudantes
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data:
+                  type: array
+                  items: { $ref: 'openapi.yaml#/components/schemas/Ayudante' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+
+de-evento:
+  parameters:
+    - { name: id, in: path, required: true, description: Id del evento, schema: { type: integer, example: 3 } }
+  get:
+    tags: [Ayudantes]
+    summary: Ayudantes asignados a un evento (Organizador dueño)
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Ayudantes asignados
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data:
+                  type: array
+                  items: { $ref: 'openapi.yaml#/components/schemas/Ayudante' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+  post:
+    tags: [Ayudantes]
+    summary: Asignar ayudante a un evento (Organizador dueño)
+    description: |
+      Solo usuarios **activos** con rol **Ayudante** (RN-14); si no, 422.
+      Si ya estaba asignado, 409.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id_ayudante]
+            properties:
+              id_ayudante: { type: integer, minimum: 1, example: 4 }
+    responses:
+      '201':
+        description: Ayudante asignado
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { $ref: 'openapi.yaml#/components/schemas/Ayudante' }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+quitar:
+  parameters:
+    - { name: id, in: path, required: true, description: Id del evento, schema: { type: integer, example: 3 } }
+    - { name: idAyudante, in: path, required: true, description: Id del usuario ayudante, schema: { type: integer, example: 4 } }
+  delete:
+    tags: [Ayudantes]
+    summary: Quitar ayudante de un evento (Organizador dueño)
+    description: Si el ayudante no estaba asignado a ese evento, 404.
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Ayudante quitado
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { type: object, nullable: true, example: null }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
