@@ -135,3 +135,73 @@ estado:
       '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
       '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
       '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+contrasenaPropia:
+  patch:
+    tags: [Usuarios]
+    summary: Cambiar la propia contraseña (cualquier rol)
+    description: |
+      El usuario se identifica con el token. Envía la contraseña actual, la nueva y la confirmación.
+      La nueva debe tener entre 8 y 64 caracteres, con mayúscula, minúscula y número, y ser distinta de la actual.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [actual, nueva, confirmacion]
+            properties:
+              actual: { type: string, example: '1234' }
+              nueva: { type: string, example: 'Nueva2026' }
+              confirmacion: { type: string, example: 'Nueva2026' }
+    responses:
+      '200':
+        description: Contraseña actualizada
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { type: object, nullable: true, example: null }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
+
+contrasena:
+  parameters:
+    - { name: id, in: path, required: true, schema: { type: integer, example: 4 } }
+  patch:
+    tags: [Usuarios]
+    summary: Restablecer la contraseña de un usuario (Administrador)
+    description: |
+      Asigna una contraseña temporal y borra el refresh token del usuario, que debe iniciar sesión de nuevo.
+      Un administrador no puede usarla sobre sí mismo (409); para eso está el cambio de la propia contraseña.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [nueva]
+            properties:
+              nueva: { type: string, example: 'Temporal2026' }
+    responses:
+      '200':
+        description: Contraseña restablecida
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ok: { type: boolean, example: true }
+                data: { type: object, nullable: true, example: null }
+      '401': { $ref: 'openapi.yaml#/components/responses/NoAutenticado' }
+      '403': { $ref: 'openapi.yaml#/components/responses/SinPermiso' }
+      '404': { $ref: 'openapi.yaml#/components/responses/NoEncontrado' }
+      '409': { $ref: 'openapi.yaml#/components/responses/Conflicto' }
+      '422': { $ref: 'openapi.yaml#/components/responses/DatosInvalidos' }
